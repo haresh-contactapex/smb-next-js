@@ -66,7 +66,7 @@ export default function SiteHeaderBar({ navLinks, customer }) {
           />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:flex lg:space-x-3 xl:space-x-6 2xl:space-x-8 lg:text-[11px] xl:text-[13px] 2xl:text-[16px] font-medium tracking-wide uppercase flex-shrink">
+        <nav aria-label="Main" className="hidden lg:flex lg:space-x-3 xl:space-x-6 2xl:space-x-8 lg:text-[11px] xl:text-[13px] 2xl:text-[18px] font-medium tracking-wide uppercase flex-shrink">
           {navLinks.map((link) =>
             link.megaMenu ? (
               <NavMegaMenu key={link.label} link={link} />
