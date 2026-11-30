@@ -54,14 +54,15 @@ export default async function HomePage() {
       {/* Hero: text on the left; on large screens the photos fill the right 40% edge to edge. */}
       <section className="relative overflow-hidden fade-in-up lg:h-[clamp(420px,49.5vw,760px)]">
         <div className="px-4 sm:px-8 pt-10 pb-8 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[56%] lg:items-center lg:pl-[7.4vw] lg:pr-[3vw] lg:py-0">
-          <div className="max-w-[560px]">
-            <h1 className="text-[28px] sm:text-[34px] lg:text-[clamp(26px,3.3vw,50px)] font-normal leading-[1.12] text-[#222222]" style={DISPLAY}>
+          <div className="max-w-[560px] lg:max-w-[860px]">
+            {/* Design sizes at a 1920px screen: title 60px, accent word 72px (1.2em), intro 22px / 400. */}
+            <h1 className="text-[28px] sm:text-[34px] lg:text-[clamp(26px,3.125vw,60px)] font-normal leading-[1.12] text-[#222222]" style={DISPLAY}>
               {hero.titleLead}
-              {hero.titleAccent && <span className="text-[1.3em] leading-none text-[#444444]" style={{ fontFamily: "var(--font-script), cursive" }}> {hero.titleAccent}</span>}
+              {hero.titleAccent && <span className="text-[1.2em] leading-none text-[#444444]" style={{ fontFamily: "var(--font-script), cursive" }}> {hero.titleAccent}</span>}
               {(hero.titleLead || hero.titleAccent) && <br />}
               {hero.title}
             </h1>
-            <p className="mt-6 whitespace-pre-line text-[13px] lg:text-[clamp(12px,1.1vw,16px)] leading-relaxed">{hero.intro}</p>
+            <p className="mt-6 whitespace-pre-line text-[13px] lg:text-[clamp(12px,1.146vw,22px)] font-normal leading-relaxed">{hero.intro}</p>
             <Link href={hero.buttonHref} className={`${SHOP_BUTTON} mt-6`}>
               {hero.buttonLabel}
             </Link>
@@ -94,7 +95,7 @@ export default async function HomePage() {
 
       {/* Perks strip */}
       <section aria-label="Our promises" className="bg-[#f4f5f6]">
-        <ul className="max-w-[1500px] mx-auto flex flex-wrap items-center justify-center gap-x-12 gap-y-2 px-4 py-4 text-[11px] sm:text-xs uppercase tracking-wide text-[#555555]">
+        <ul className="max-w-[1500px] mx-auto flex flex-wrap items-center justify-center gap-x-12 gap-y-2 px-4 py-4 text-[11px] sm:text-xs lg:text-[clamp(12px,1.146vw,22px)] font-normal uppercase tracking-wide text-[#555555]">
           {perks.map((perk, index) => (
             <li key={index}>{perk}</li>
           ))}
@@ -137,12 +138,13 @@ export default async function HomePage() {
         <HomeHighlights mostLoved={mostLoved} newArrivals={newArrivals} />
       </section>
 
-      {/* Our story. The "Since" text sits inside the content container, a fixed distance from the photo; the heading overlaps the photo. */}
+      {/* Our story. The "Since" text sits inside the content container, a fixed distance from the photo; the heading overlaps the photo.
+          Design sizes at a 1920px screen: "Since" 125px, heading 80px, text 20px / 400. */}
       <section className="mt-16 sm:mt-24">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-8">
+        <div className="max-w-[1920px] mx-auto px-4 sm:px-8">
           <div
             className={`relative grid items-center gap-8 md:grid-cols-[1.1fr_1fr]${story.since ? " lg:pl-[calc(var(--since-size)*1.8+2rem)]" : ""}`}
-            style={{ "--since-size": "clamp(44px,4.5vw,68px)" }}
+            style={{ "--since-size": "clamp(44px,6.51vw,125px)" }}
           >
             {story.since && (
               <div aria-hidden="true" className="hidden lg:flex absolute inset-y-0 left-0 items-center">
@@ -163,10 +165,10 @@ export default async function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={story.imageSrc} alt={story.imageAlt} className="h-[280px] sm:h-[320px] md:h-auto md:aspect-[4/3] w-full object-cover object-[75%_center]" />
             </div>
-            <div className="max-w-[440px]">
-              <p className="whitespace-pre-line text-xs sm:text-[13px] leading-relaxed">{story.text}</p>
+            <div className="max-w-[440px] md:max-w-[640px]">
+              <p className="whitespace-pre-line text-xs sm:text-[13px] md:text-[clamp(13px,1.042vw,20px)] font-normal leading-relaxed">{story.text}</p>
               <h2
-                className="relative z-10 mt-8 sm:mt-10 text-[32px] sm:text-[clamp(34px,3.4vw,50px)] font-normal uppercase leading-none tracking-tight text-[#222222] md:-ml-[22%]"
+                className="relative z-10 mt-8 sm:mt-10 text-[32px] sm:text-[clamp(34px,4.167vw,80px)] font-normal uppercase leading-none tracking-tight text-[#222222] md:-ml-[26%]"
                 style={DISPLAY}
               >
                 {story.heading}
