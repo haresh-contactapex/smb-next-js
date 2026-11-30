@@ -222,6 +222,14 @@ PassengerNodejs /opt/cpanel/ea-nodejs22/bin/node
 # Everything is served only through the Node app (Passenger).
 <IfModule mod_rewrite.c>
 RewriteEngine On
+
+# One canonical address: https://www.shopweddingband.com. http:// and the bare domain
+# redirect there in a single 301 (path and query kept). .well-known stays reachable for AutoSSL.
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTP_HOST} ^(www\.)?shopweddingband\.com$ [NC]
+RewriteCond %{HTTP_HOST}/%{HTTPS} !^www\.shopweddingband\.com/on$ [NC]
+RewriteRule ^ https://www.shopweddingband.com%{REQUEST_URI} [R=301,L]
+
 RewriteRule ^\.(?!well-known/) - [F,L]
 RewriteRule ^(node_modules|src|docs|scripts|legacy-static)(/|$) - [F,L]
 RewriteRule ^(app\.js|build\.log|package\.json|package-lock\.json|next\.config\.js|jsconfig\.json|postcss\.config\.js|tailwind\.config\.js|CLAUDE\.md|README\.md|php\.ini)$ - [F,L]
@@ -229,6 +237,11 @@ RewriteRule ^(app\.js|build\.log|package\.json|package-lock\.json|next\.config\.
 ```
 
 `.well-known` is deliberately left reachable so AutoSSL/DCV validation works.
+
+The `shopweddingband.com` block redirects to `https://www.shopweddingband.com` only for that domain, so the cPanel
+temporary hostname keeps working for testing. The same redirects exist inside the app (`redirects.config.js`: bare
+domain to www, `X-Forwarded-Proto: http` to https, and the old `shopmyband.com` URLs) as a second layer. If a CDN such
+as Cloudflare sits in front, set its SSL mode to *Full (strict)*; *Flexible* makes Apache see plain http and loops.
 
 ### 5.6 Register the app (Application Manager)
 
@@ -305,7 +318,9 @@ NEXT_PUBLIC_RECAPTCHA_SITE_KEY=<your site key>
    (a second registration, or move the existing one).
 3. Issue the certificate (AutoSSL / *SSL/TLS Status*) and confirm `https://` works **before** changing DNS if
    possible (temporary hosts-file entry), otherwise right after.
-4. Update `SITE_URL` to the production `https://` URL and restart the app (§9).
+4. Set `SITE_URL` to `https://www.shopweddingband.com` (the canonical address, with `www`) and restart the app (§9).
+   Add both `shopweddingband.com` and `www.shopweddingband.com` to the certificate (AutoSSL does this by default)
+   so the bare domain can answer https long enough to redirect.
 5. Lower the DNS TTL a day ahead, then point the A record to the cPanel server IP (and remove any old `CNAME`).
 6. Update external callbacks: Stripe webhook URL, reCAPTCHA allowed domains, any Google/Meta integrations.
 7. Watch `logs/` in cPanel and the admin panel for the first day.

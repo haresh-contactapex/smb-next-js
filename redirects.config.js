@@ -1,55 +1,57 @@
 /**
- * Permanent redirects from the old Shopify store (www.shopmyband.com) to the new site.
- * Source of truth: "Redirection.xlsx" (30 Nov 2026), 218 old -> new URL pairs.
+ * Permanent redirects to the one canonical address, https://www.shopweddingband.com.
  *
- * Only the paths differ for the 44 CMS pages: /pages/<slug> became /<slug>.
+ *  - the old Shopify store (www.shopmyband.com, shopmyband.com), 218 old -> new URL pairs
+ *    from "Redirection.xlsx" (30 Nov 2026);
+ *  - the bare domain (shopweddingband.com) -> www;
+ *  - plain http on the canonical host -> https.
+ *
+ * Only the paths differ for the 44 old CMS pages: /pages/<slug> became /<slug>.
  * Products (/products/<handle>), collections (/collections/<slug>) and blog
  * (/blogs/<category>[/<handle>]) keep the same path and only change host.
  *
  * Rules run before middleware and the App Router, so they apply to every request.
- * Order matters: the host-specific rules come first so an old-host /pages/<slug> URL
- * reaches its final address in a single hop.
+ * Every variant below sends the visitor to the final address in a single hop (no
+ * http -> https -> www chain). Apache's .htaccess does the same one level earlier
+ * (docs/deployment/cpanel-passenger-deployment.md §7); these rules are the fallback
+ * for any request that still reaches the app on the wrong host or scheme.
+ *
+ * HTTPS is detected from X-Forwarded-Proto, which the reverse proxy sets. It is only
+ * checked on the canonical host, so localhost and staging hosts are never redirected.
  */
 
-const NEW_HOST = "shopweddingband.com";
+const CANONICAL_HOST = "www.shopweddingband.com";
+const BARE_HOST = "shopweddingband.com";
 const OLD_HOSTS = ["www.shopmyband.com", "shopmyband.com"];
+const ORIGIN = `https://${CANONICAL_HOST}`;
+
+// Request shapes that must be sent to ORIGIN, each as the `has` conditions that select it.
+const REDIRECTED_REQUESTS = [
+  ...[...OLD_HOSTS, BARE_HOST].map((host) => [{ type: "host", value: host }]),
+  [
+    { type: "host", value: CANONICAL_HOST },
+    { type: "header", key: "x-forwarded-proto", value: "http" },
+  ],
+];
 
 // Shopify's "frontpage" collection was "all products": send it to the home page.
 // Every other collection keeps its handle, which is also its category slug here.
 function buildRedirects() {
   const rules = [];
-  const frontpage = (host) => ({
-    source: "/collections/frontpage",
-    ...(host && { has: [{ type: "host", value: host }] }),
-    destination: host ? `https://${NEW_HOST}/` : "/",
-    statusCode: 301,
-  });
 
-  for (const host of OLD_HOSTS) {
-    const has = [{ type: "host", value: host }];
-    // Old CMS pages: /pages/<slug> -> /<slug> on the new host.
-    rules.push({
-      source: "/pages/:slug",
-      has,
-      destination: `https://${NEW_HOST}/:slug`,
-      statusCode: 301,
-    });
-    rules.push(frontpage(host));
+  for (const has of REDIRECTED_REQUESTS) {
+    // Old CMS pages: /pages/<slug> -> /<slug>.
+    rules.push({ source: "/pages/:slug", has, destination: `${ORIGIN}/:slug`, statusCode: 301 });
+    rules.push({ source: "/collections/frontpage", has, destination: `${ORIGIN}/`, statusCode: 301 });
     // Everything else keeps its path (products, collections, blogs, home, ...).
-    rules.push({
-      source: "/:path*",
-      has,
-      destination: `https://${NEW_HOST}/:path*`,
-      statusCode: 301,
-    });
+    rules.push({ source: "/:path*", has, destination: `${ORIGIN}/:path*`, statusCode: 301 });
   }
 
-  // Old links that reach the new host (or any other host serving this app) directly.
+  // Old links that reach the canonical host (or any other host serving this app) directly.
   rules.push({ source: "/pages/:slug", destination: "/:slug", statusCode: 301 });
-
-  rules.push(frontpage(null));
+  rules.push({ source: "/collections/frontpage", destination: "/", statusCode: 301 });
 
   return rules;
 }
 
-module.exports = { buildRedirects, NEW_HOST, OLD_HOSTS };
+module.exports = { buildRedirects, CANONICAL_HOST, BARE_HOST, OLD_HOSTS };

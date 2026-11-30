@@ -8,10 +8,12 @@ const { buildRedirects } = require("../redirects.config.js");
 const { match, compile } = require("next/dist/compiled/path-to-regexp");
 const pairs = JSON.parse(readFileSync(new URL("./fixtures/redirection.json", import.meta.url), "utf8"));
 
-/** Minimal model of how Next picks the first matching redirect for a host + path. */
-function resolve(host, pathname) {
+/** Minimal model of how Next picks the first matching redirect for a host + path (+ headers). */
+function resolve(host, pathname, headers = {}) {
+  const satisfied = (h) =>
+    h.type === "host" ? h.value === host : h.type === "header" && headers[h.key] === h.value;
   for (const rule of buildRedirects()) {
-    if (rule.has && !rule.has.every((h) => h.type === "host" && h.value === host)) continue;
+    if (rule.has && !rule.has.every(satisfied)) continue;
     const m = match(rule.source)(pathname);
     if (!m) continue;
     // Next parses an absolute destination into origin + path before filling in params.
@@ -21,32 +23,58 @@ function resolve(host, pathname) {
   return null;
 }
 
+const WWW = "https://www.shopweddingband.com";
+
 test("every row of Redirection.xlsx redirects old URL -> new URL in one 301 hop", () => {
   assert.equal(pairs.length, 218);
-  for (const [oldUrl, newUrl] of pairs) {
+  for (const [oldUrl, sheetUrl] of pairs) {
     const u = new URL(oldUrl);
     const hit = resolve(u.host, u.pathname);
     assert.ok(hit, `no redirect for ${oldUrl}`);
     assert.equal(hit.status, 301);
-    // The sheet's new URL is where the redirect must land, except Shopify's "frontpage"
-    // collection, which goes to the home page.
-    if (oldUrl.endsWith("/collections/frontpage")) assert.equal(hit.location, "https://shopweddingband.com/");
+    // The sheet lists the bare domain; the canonical address is the www host.
+    const newUrl = sheetUrl.replace("https://shopweddingband.com", WWW);
+    // Shopify's "frontpage" collection goes to the home page.
+    if (oldUrl.endsWith("/collections/frontpage")) assert.equal(hit.location, `${WWW}/`);
     else assert.equal(hit.location, newUrl, `${oldUrl} -> ${hit.location}`);
   }
 });
 
 test("the bare old domain redirects too, and unlisted paths keep their path", () => {
-  assert.equal(resolve("shopmyband.com", "/products/x").location, "https://shopweddingband.com/products/x");
-  assert.equal(new URL(resolve("www.shopmyband.com", "/").location).href, "https://shopweddingband.com/");
+  assert.equal(resolve("shopmyband.com", "/products/x").location, `${WWW}/products/x`);
+  assert.equal(new URL(resolve("www.shopmyband.com", "/").location).href, `${WWW}/`);
 });
 
-test("on the new host only the old /pages/<slug> form redirects", () => {
-  assert.equal(resolve("shopweddingband.com", "/pages/contact").location, "/contact");
-  assert.equal(resolve("shopweddingband.com", "/contact"), null);
-  assert.equal(resolve("shopweddingband.com", "/products/a-ring"), null);
+test("the bare new domain redirects to www in one hop, keeping the path", () => {
+  assert.equal(new URL(resolve("shopweddingband.com", "/").location).href, `${WWW}/`);
+  assert.equal(resolve("shopweddingband.com", "/products/a-ring").location, `${WWW}/products/a-ring`);
+  assert.equal(resolve("shopweddingband.com", "/pages/contact").location, `${WWW}/contact`);
+  assert.equal(resolve("shopweddingband.com", "/collections/frontpage").location, `${WWW}/`);
+  assert.equal(resolve("shopweddingband.com", "/products/a-ring").status, 301);
+});
+
+test("http on the www host redirects to https; https is left alone", () => {
+  const http = { "x-forwarded-proto": "http" };
+  assert.equal(resolve("www.shopweddingband.com", "/products/a-ring", http).location, `${WWW}/products/a-ring`);
+  assert.equal(resolve("www.shopweddingband.com", "/pages/contact", http).location, `${WWW}/contact`);
+  assert.equal(resolve("www.shopweddingband.com", "/", http).status, 301);
+  assert.equal(resolve("www.shopweddingband.com", "/products/a-ring", { "x-forwarded-proto": "https" }), null);
+  assert.equal(resolve("www.shopweddingband.com", "/products/a-ring"), null);
+});
+
+test("other hosts (localhost, staging) are never sent to production", () => {
+  assert.equal(resolve("localhost:3000", "/products/a-ring", { "x-forwarded-proto": "http" }), null);
+  assert.equal(resolve("localhost:3000", "/pages/contact").location, "/contact");
+});
+
+test("on the canonical host only the old /pages/<slug> form redirects", () => {
+  const https = { "x-forwarded-proto": "https" };
+  assert.equal(resolve("www.shopweddingband.com", "/pages/contact", https).location, "/contact");
+  assert.equal(resolve("www.shopweddingband.com", "/contact", https), null);
+  assert.equal(resolve("www.shopweddingband.com", "/products/a-ring", https), null);
 });
 
 test("collection handles keep their slug; only frontpage is redirected", () => {
-  assert.equal(resolve("shopweddingband.com", "/collections/mens-wedding-bands"), null);
-  assert.equal(resolve("shopweddingband.com", "/collections/frontpage").location, "/");
+  assert.equal(resolve("localhost:3000", "/collections/mens-wedding-bands"), null);
+  assert.equal(resolve("localhost:3000", "/collections/frontpage").location, "/");
 });
