@@ -86,7 +86,7 @@ function PreviewLayer({ item, image, loading, active, showImage }) {
         href={item.href}
         tabIndex={active ? undefined : -1}
         aria-label={`Shop ${item.label}`}
-        className="mt-3 block rounded-lg border border-[#dddddd] bg-white p-[9px] text-center text-[12px] text-[#222222] transition-colors hover:border-[#d4920a] hover:text-[#d4920a]"
+        className="mt-3 block rounded-lg border border-[#dddddd] bg-white p-[9px] text-center text-[18px] text-[#222222] transition-colors hover:border-[#d4920a] hover:text-[#d4920a]"
       >
         Shop now&nbsp; →
       </Link>
