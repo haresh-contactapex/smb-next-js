@@ -3,7 +3,7 @@ import { listCategoryPreviewImages } from "@/lib/products";
 
 // Public: one product photo per category, for the storefront mega menu previews.
 // Only ACTIVE products are ever used.
-//   GET /api/storefront/category-images?slugs=women-s-wedding-bands,eternity-bands
+//   GET /api/storefront/category-images?slugs=womens-wedding-bands,eternity-bands
 //   -> { success: true, data: { images: { "<slug>": "<url>" | null } } }
 
 const MAX_SLUGS = 12;

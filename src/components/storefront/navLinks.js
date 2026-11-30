@@ -13,8 +13,8 @@ const menuItem = (label, slug, icon) => ({ label, description: "", slug, href: c
 export const WEDDING_BANDS_MENU = {
   columns: [
     [
-      menuItem("Women's Wedding Bands", "women-s-wedding-bands", "women"),
-      menuItem("Men's Wedding Bands", "men-s-wedding-bands", "men"),
+      menuItem("Women's Wedding Bands", "womens-wedding-bands", "women"),
+      menuItem("Men's Wedding Bands", "mens-wedding-bands", "men"),
       menuItem("Contemporary Metal Bands", "contemporary-metal-bands", "contemporary"),
     ],
     [
@@ -30,16 +30,16 @@ export const WEDDING_BANDS_MENU = {
 export const ANNIVERSARY_BANDS_MENU = {
   fullDescriptions: true,
   columns: [
-    [menuItem("Women's Anniversary Bands", "women-s-anniversary-bands", "women")],
-    [menuItem("Men's Anniversary Bands", "men-s-anniversary-bands", "men")],
+    [menuItem("Women's Anniversary Bands", "womens-anniversary-bands", "women")],
+    [menuItem("Men's Anniversary Bands", "mens-anniversary-bands", "men")],
   ],
 };
 
 export const CLASSIC_BANDS_MENU = {
   fullDescriptions: true,
   columns: [
-    [menuItem("Women's Classic Bands", "women-s-classic-wedding-bands", "women")],
-    [menuItem("Men's Classic Bands", "men-s-classic-wedding-bands", "men")],
+    [menuItem("Women's Classic Bands", "womens-classic-wedding-bands", "women")],
+    [menuItem("Men's Classic Bands", "mens-classic-wedding-bands", "men")],
   ],
 };
 
