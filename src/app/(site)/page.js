@@ -95,7 +95,7 @@ export default async function HomePage() {
 
       {/* Perks strip */}
       <section aria-label="Our promises" className="bg-[#f4f5f6]">
-        <ul className="max-w-[1500px] mx-auto flex flex-wrap min-h-[100px] items-center justify-center gap-x-12 gap-y-2 px-4 py-4 text-[11px] sm:text-xs lg:text-[clamp(12px,1.042vw,20px)] font-normal uppercase tracking-wide text-[#555555]">
+        <ul className="max-w-[1500px] mx-auto flex flex-wrap min-h-[70px] min-[1441px]:min-h-[100px] items-center justify-center gap-x-12 gap-y-2 px-4 py-4 text-[11px] sm:text-xs lg:text-[clamp(12px,1.042vw,20px)] font-normal uppercase tracking-wide text-[#555555]">
           {perks.map((perk, index) => (
             <li key={index}>{perk}</li>
           ))}
