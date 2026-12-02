@@ -83,10 +83,10 @@ function buildRowsForProduct(product) {
   });
 }
 
-// Ids of the products an export covers (the category and its descendants, or
-// everything), in the listing's order.
-export async function listExportProductIds(categoryId = null) {
-  const summaries = await listProducts(categoryId);
+// Ids of the products an export covers (the chosen categories and their
+// descendants, or everything when none are given), in the listing's order.
+export async function listExportProductIds(categoryIds = null) {
+  const summaries = await listProducts(categoryIds);
   return summaries.map((summary) => summary.id);
 }
 
@@ -107,8 +107,8 @@ export async function exportProductRows(ids) {
   return { rows, attributeCount };
 }
 
-export async function exportProductsToCsv(categoryId = null) {
-  const ids = await listExportProductIds(categoryId);
+export async function exportProductsToCsv(categoryIds = null) {
+  const ids = await listExportProductIds(categoryIds);
   const { rows, attributeCount } = await exportProductRows(ids);
   return { csv: buildProductsCsv(rows, attributeCount), productCount: ids.length };
 }

@@ -196,18 +196,18 @@ catalog.
 
 **Category-wise export**: the export page lists "All products" plus the
 category tree (populated from `GET /api/categories`, searchable, with product
-counts) and an export summary card; the chosen category's id is sent as a
-`categoryId` query param. The page needs `products.export` (see
-`src/lib/routePermissions.js`). The route resolves it with `getCategoryById()` (404 if unknown) and
-passes the id to `exportProductsToCsv(categoryId)` → `listProducts(categoryId)`,
-which restricts the listing to that category and its descendants (primary
+counts) and an export summary card; the ticked categories (none = all products) are sent as repeated
+`categoryId` query params (UUIDs, max 200). The page needs `products.export` (see
+`src/lib/routePermissions.js`). The route resolves each with `getCategoryById()` (404 if unknown) and
+passes the ids to `exportProductsToCsv(categoryIds)` → `listProducts(categoryIds)`,
+which restricts the listing to those categories and their descendants (a product in several is listed once) (primary
 `category_id` or `product_categories` membership, via the same recursive
 rollup `listCategories()` uses for its `product_count`). Leaving "All products"
 selected exports the whole catalog as before; a filtered export's
-filename gets a `-<category-slug>` suffix.
+filename gets a `-<category-slug>` suffix (`-<n>-categories` for several).
 
 **Progress bar**: the export page doesn't download one big response. It calls
-`GET /api/products/export?list=1[&categoryId=]` for the product ids, then
+`GET /api/products/export?list=1[&categoryId=...]` for the product ids, then
 `POST /api/products/export` with `{ ids }` (max 100, UUIDs only) in batches of
 25 — each returns `{ rows, attributeCount }` from `exportProductRows()` — and
 assembles the CSV in the browser with the pure `buildProductsCsv()` in

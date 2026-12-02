@@ -7,24 +7,26 @@ import { buildProductsCsv } from "@/lib/shared/productExportCsv";
 import { useToast } from "@/components/ui/useToast";
 import ExportToolbar from "./ExportToolbar";
 import Toast from "./Toast";
-import { buildCategoryRows, categoryLabel, filterCategoryRows } from "./helpers";
+import { buildCategoryRows, filterCategoryRows } from "./helpers";
 
 const BATCH_SIZE = 25;
 
-const RADIO_BASE =
+const ROW_BASE =
   "w-full text-left flex items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:focus-visible:ring-accent-500";
-const RADIO_ON = "border-primary-500 dark:border-accent-500 bg-primary-50 dark:bg-accent-500/10";
-const RADIO_OFF = "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5";
+const ROW_ON = "border-primary-500 dark:border-accent-500 bg-primary-50 dark:bg-accent-500/10";
+const ROW_OFF = "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5";
 
-function RadioDot({ checked }) {
+function Box({ checked, round = false }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex items-center justify-center w-5 h-5 rounded-full border-2 shrink-0 ${
-        checked ? "border-primary-500 dark:border-accent-500" : "border-slate-300 dark:border-white/20"
+      className={`flex items-center justify-center w-5 h-5 border-2 shrink-0 text-white ${round ? "rounded-full" : "rounded-md"} ${
+        checked
+          ? "border-primary-500 bg-primary-500 dark:border-accent-500 dark:bg-accent-500"
+          : "border-slate-300 dark:border-white/20"
       }`}
     >
-      {checked && <span className="w-2.5 h-2.5 rounded-full bg-primary-500 dark:bg-accent-500" />}
+      {checked && <Icon name="check" className="w-3.5 h-3.5" />}
     </span>
   );
 }
@@ -39,7 +41,7 @@ export default function ExportProductsForm() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
   const [exporting, setExporting] = useState(false);
   // { done, total } while exporting; total is null until the product list has loaded.
   const [progress, setProgress] = useState(null);
@@ -68,9 +70,34 @@ export default function ExportProductsForm() {
 
   const rows = useMemo(() => buildCategoryRows(categories), [categories]);
   const visibleRows = useMemo(() => filterCategoryRows(rows, query), [rows, query]);
-  const selected = useMemo(() => categories.find((c) => c.id === categoryId) || null, [categories, categoryId]);
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedCategories = useMemo(
+    () => selectedIds.map((id) => categories.find((c) => c.id === id)).filter(Boolean),
+    [categories, selectedIds]
+  );
+  // Products of a selected category's sub-categories are already counted in
+  // the parent, so a category with a selected ancestor adds nothing. Products
+  // in two unrelated selected categories are still counted twice, hence "up to".
+  const productTotal = useMemo(() => {
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    const hasSelectedAncestor = (cat) => {
+      const seen = new Set();
+      let parentId = cat.parentId;
+      while (parentId && !seen.has(parentId)) {
+        if (selectedSet.has(parentId)) return true;
+        seen.add(parentId);
+        parentId = byId.get(parentId)?.parentId;
+      }
+      return false;
+    };
+    return selectedCategories.filter((c) => !hasSelectedAncestor(c)).reduce((sum, c) => sum + c.productCount, 0);
+  }, [categories, selectedCategories, selectedSet]);
   const searching = query.trim() !== "";
-  const nothingToExport = selected !== null && selected.productCount === 0;
+  const nothingToExport = selectedCategories.length > 0 && productTotal === 0;
+
+  function toggleCategory(id) {
+    setSelectedIds((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+  }
   const percent = progress?.total ? Math.round((progress.done / progress.total) * 100) : 0;
 
   async function fetchJson(url, options) {
@@ -90,7 +117,7 @@ export default function ExportProductsForm() {
     setProgress({ done: 0, total: null });
     try {
       const params = new URLSearchParams({ list: "1" });
-      if (categoryId) params.set("categoryId", categoryId);
+      for (const id of selectedIds) params.append("categoryId", id);
       const { ids, filename } = await fetchJson(`/api/products/export?${params}`);
       if (ids.length === 0) {
         showToast("No products found — nothing to export", "error");
@@ -134,8 +161,8 @@ export default function ExportProductsForm() {
         <section className="bg-white dark:bg-darksurface border border-slate-200 dark:border-white/5 rounded-2xl shadow-card p-5">
           <h2 className="text-sm font-bold text-slate-800 dark:text-white mb-1">Choose what to export</h2>
           <p className="text-xs text-slate-400 mb-4">
-            Pick a category to export only its products, or export the whole catalog. A category also includes the
-            products in its sub-categories.
+            Tick one or more categories to export only their products, or leave none ticked to export all products. A
+            category also includes the products in its sub-categories.
           </p>
 
           <div className="relative mb-4">
@@ -152,15 +179,15 @@ export default function ExportProductsForm() {
             />
           </div>
 
-          <div role="radiogroup" aria-label="Export category" className="space-y-2 max-h-[28rem] overflow-y-auto pr-1">
+          <div role="group" aria-label="Export categories" className="space-y-2 max-h-[28rem] overflow-y-auto pr-1">
             <button
               type="button"
               role="radio"
-              aria-checked={categoryId === ""}
-              onClick={() => setCategoryId("")}
-              className={`${RADIO_BASE} ${categoryId === "" ? RADIO_ON : RADIO_OFF}`}
+              aria-checked={selectedIds.length === 0}
+              onClick={() => setSelectedIds([])}
+              className={`${ROW_BASE} ${selectedIds.length === 0 ? ROW_ON : ROW_OFF}`}
             >
-              <RadioDot checked={categoryId === ""} />
+              <Box checked={selectedIds.length === 0} round />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-slate-800 dark:text-white">All products</span>
                 <span className="block text-xs text-slate-400">Every product in the catalog</span>
@@ -179,19 +206,19 @@ export default function ExportProductsForm() {
             )}
 
             {visibleRows.map((cat) => {
-              const checked = categoryId === cat.id;
+              const checked = selectedSet.has(cat.id);
               const indent = searching ? 0 : Math.min(cat.depth, 4) * 1.25;
               return (
                 <button
                   key={cat.id}
                   type="button"
-                  role="radio"
+                  role="checkbox"
                   aria-checked={checked}
-                  onClick={() => setCategoryId(cat.id)}
+                  onClick={() => toggleCategory(cat.id)}
                   style={indent ? { marginLeft: `${indent}rem`, width: `calc(100% - ${indent}rem)` } : undefined}
-                  className={`${RADIO_BASE} ${checked ? RADIO_ON : RADIO_OFF}`}
+                  className={`${ROW_BASE} ${checked ? ROW_ON : ROW_OFF}`}
                 >
-                  <RadioDot checked={checked} />
+                  <Box checked={checked} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-slate-800 dark:text-white truncate">{cat.name}</span>
                     {searching && cat.parentPath && (
@@ -215,15 +242,51 @@ export default function ExportProductsForm() {
           <h2 className="text-sm font-bold text-slate-800 dark:text-white mb-3">Export summary</h2>
           <dl className="space-y-3 text-sm">
             <div>
-              <dt className="text-xs text-slate-400">Category</dt>
+              <dt className="text-xs text-slate-400 flex items-center justify-between">
+                <span>{selectedCategories.length > 1 ? `Categories (${selectedCategories.length})` : "Category"}</span>
+                {selectedCategories.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    disabled={exporting}
+                    className="font-semibold text-primary-600 dark:text-accent-400 hover:underline disabled:opacity-50"
+                  >
+                    Clear
+                  </button>
+                )}
+              </dt>
               <dd className="font-semibold text-slate-800 dark:text-white break-words">
-                {selected ? categoryLabel(selected) : "All products"}
+                {selectedCategories.length === 0 ? (
+                  "All products"
+                ) : (
+                  <ul className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                    {selectedCategories.map((cat) => (
+                      <li
+                        key={cat.id}
+                        className="inline-flex items-center gap-1 rounded-full bg-primary-50 dark:bg-accent-500/10 text-primary-700 dark:text-accent-300 text-xs font-medium pl-2.5 pr-1.5 py-1"
+                      >
+                        {cat.name}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${cat.name}`}
+                          onClick={() => toggleCategory(cat.id)}
+                          disabled={exporting}
+                          className="hover:text-error disabled:opacity-50"
+                        >
+                          <Icon name="x" className="w-3 h-3" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-slate-400">Products</dt>
               <dd className="font-semibold text-slate-800 dark:text-white">
-                {selected ? `${selected.productCount} (incl. sub-categories)` : "Entire catalog"}
+                {selectedCategories.length === 0
+                  ? "Entire catalog"
+                  : `${selectedCategories.length > 1 ? "Up to " : ""}${productTotal} (incl. sub-categories)`}
               </dd>
             </div>
             <div>
@@ -276,7 +339,7 @@ export default function ExportProductsForm() {
             <Icon name="download" className="w-4 h-4" />
             {exporting ? "Exporting…" : "Export CSV"}
           </button>
-          {nothingToExport && <p className="text-xs text-slate-400 mt-2">This category has no products to export.</p>}
+          {nothingToExport && <p className="text-xs text-slate-400 mt-2">The selected categories have no products to export.</p>}
         </aside>
       </div>
 

@@ -7,31 +7,40 @@ import { parseUuidList } from "@/lib/shared/ids";
 
 const MAX_BATCH_IDS = 100;
 
-function exportFilename(category) {
-  const suffix = category ? `-${category.slug}` : "";
+const MAX_CATEGORIES = 200;
+
+// One category adds its slug; several just say how many.
+function exportFilename(categories) {
+  const suffix = categories.length === 1 ? `-${categories[0].slug}` : categories.length > 1 ? `-${categories.length}-categories` : "";
   return `products-export${suffix}-${new Date().toISOString().slice(0, 10)}.csv`;
 }
 
 // GET                  -> { csv, filename, productCount }  (whole file in one go)
 // GET ?list=1          -> { ids, filename, productCount }  (what the export page batches over)
-// Either accepts ?categoryId=<id> to limit to a category and its descendants.
+// Either accepts ?categoryId=<id> (repeat it for several) to limit to those categories and their descendants.
 export async function GET(request) {
   const auth = await requireStaffPermission("products.export");
   if (!auth.ok) return permissionDeniedResponse(auth);
 
   try {
     const params = new URL(request.url).searchParams;
-    const categoryId = params.get("categoryId") || null;
-    const category = categoryId ? await getCategoryById(categoryId) : null;
-    if (categoryId && !category) return fail("Category not found", 404);
-    const filename = exportFilename(category);
+    const rawIds = params.getAll("categoryId").filter(Boolean);
+    const categoryIds = rawIds.length ? parseUuidList(rawIds, { max: MAX_CATEGORIES }) : [];
+    if (!categoryIds) return fail("Invalid category", 400);
+    const categories = [];
+    for (const id of categoryIds) {
+      const category = await getCategoryById(id);
+      if (!category) return fail("Category not found", 404);
+      categories.push(category);
+    }
+    const filename = exportFilename(categories);
 
     if (params.get("list")) {
-      const ids = await listExportProductIds(categoryId);
+      const ids = await listExportProductIds(categoryIds);
       return ok({ ids, filename, productCount: ids.length });
     }
 
-    const { csv, productCount } = await exportProductsToCsv(categoryId);
+    const { csv, productCount } = await exportProductsToCsv(categoryIds);
     return ok({ csv, filename, productCount });
   } catch (error) {
     return fail(publicErrorMessage(error), 500);

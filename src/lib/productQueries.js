@@ -3,14 +3,16 @@ import { normalizeEngravingMode } from "./engravingRules";
 
 // Reading products for the admin: the list, the search box and the edit form's full aggregate.
 
-// categoryId (optional): restricts the listing to that category and its
-// descendants (primary category or product_categories membership), the same
-// rollup listCategories() uses for its product_count — null/undefined means
-// every product, as before.
-export async function listProducts(categoryId = null) {
+// categoryIds (optional, one id or a list): restricts the listing to those
+// categories and their descendants (primary category or product_categories
+// membership), the same rollup listCategories() uses for its product_count. A
+// product in several of them is listed once. null/undefined/[] means every
+// product, as before.
+export async function listProducts(categoryIds = null) {
+  const scopeIds = [categoryIds].flat().filter(Boolean);
   const rows = await sql`
     WITH RECURSIVE category_scope AS (
-      SELECT id FROM categories WHERE id = ${categoryId}::uuid
+      SELECT id FROM categories WHERE id = ANY(${scopeIds}::uuid[])
       UNION ALL
       SELECT ch.id FROM categories ch JOIN category_scope cs ON ch.parent_id = cs.id
     )
@@ -52,7 +54,7 @@ export async function listProducts(categoryId = null) {
       FROM product_variants
       GROUP BY product_id
     ) v ON v.product_id = p.id
-    WHERE ${categoryId}::uuid IS NULL OR EXISTS (
+    WHERE cardinality(${scopeIds}::uuid[]) = 0 OR EXISTS (
       SELECT 1 FROM category_scope cs
       WHERE cs.id = p.category_id
          OR cs.id IN (SELECT pc.category_id FROM product_categories pc WHERE pc.product_id = p.id)
