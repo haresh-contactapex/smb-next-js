@@ -4,19 +4,21 @@ import { requireStaffPermission, permissionDeniedResponse } from "@/lib/auth/sta
 import { exportProductsToCsv, exportProductRows, listExportProductIds } from "@/lib/productExport";
 import { getCategoryById } from "@/lib/categories";
 import { parseUuidList } from "@/lib/shared/ids";
+import { exportTimestamp } from "@/lib/shared/productExportCsv";
 
 const MAX_BATCH_IDS = 100;
 
 const MAX_CATEGORIES = 200;
 
 // One category adds its slug; several just say how many.
-function exportFilename(categories) {
+function exportFilenameBase(categories) {
   const suffix = categories.length === 1 ? `-${categories[0].slug}` : categories.length > 1 ? `-${categories.length}-categories` : "";
-  return `products-export${suffix}-${new Date().toISOString().slice(0, 10)}.csv`;
+  return `products-export${suffix}`;
 }
 
 // GET                  -> { csv, filename, productCount }  (whole file in one go)
-// GET ?list=1          -> { ids, filename, productCount }  (what the export page batches over)
+// GET ?list=1          -> { ids, filename, filenameBase, productCount }  (what the export page batches over;
+//                         it stamps filenameBase with the browser's own local time)
 // Either accepts ?categoryId=<id> (repeat it for several) to limit to those categories and their descendants.
 export async function GET(request) {
   const auth = await requireStaffPermission("products.export");
@@ -33,11 +35,12 @@ export async function GET(request) {
       if (!category) return fail("Category not found", 404);
       categories.push(category);
     }
-    const filename = exportFilename(categories);
+    const filenameBase = exportFilenameBase(categories);
+    const filename = `${filenameBase}-${exportTimestamp()}.csv`;
 
     if (params.get("list")) {
       const ids = await listExportProductIds(categoryIds);
-      return ok({ ids, filename, productCount: ids.length });
+      return ok({ ids, filename, filenameBase, productCount: ids.length });
     }
 
     const { csv, productCount } = await exportProductsToCsv(categoryIds);

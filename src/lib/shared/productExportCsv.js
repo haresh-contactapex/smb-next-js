@@ -72,3 +72,13 @@ export function buildProductsCsv(rows, attributeCount) {
   const lines = [columns.join(","), ...rows.map((row) => rowToCsvLine(columns, row))];
   return lines.join("\r\n") + "\r\n";
 }
+
+// "2026-12-02-153045" — date and time to the second in the runtime's local
+// zone, so a file exported twice in a day gets two distinct names. The export
+// page calls this in the browser (the staff member's own clock); the server
+// uses it for the one-shot GET.
+export function exportTimestamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${day}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+}

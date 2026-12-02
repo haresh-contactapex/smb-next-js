@@ -204,7 +204,9 @@ which restricts the listing to those categories and their descendants (a product
 `category_id` or `product_categories` membership, via the same recursive
 rollup `listCategories()` uses for its `product_count`). Leaving "All products"
 selected exports the whole catalog as before; a filtered export's
-filename gets a `-<category-slug>` suffix (`-<n>-categories` for several).
+filename gets a `-<category-slug>` suffix (`-<n>-categories` for several) and a
+`-YYYY-MM-DD-HHmmss` timestamp (the export page stamps it with the browser's
+local time via `exportTimestamp()`), e.g. `products-export-rings-2026-12-02-153045.csv`.
 
 **Progress bar**: the export page doesn't download one big response. It calls
 `GET /api/products/export?list=1[&categoryId=...]` for the product ids, then

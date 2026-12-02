@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/admin-panel/Icon";
 import { downloadCsv } from "@/components/import-products/helpers";
-import { buildProductsCsv } from "@/lib/shared/productExportCsv";
+import { buildProductsCsv, exportTimestamp } from "@/lib/shared/productExportCsv";
 import { useToast } from "@/components/ui/useToast";
 import ExportToolbar from "./ExportToolbar";
 import Toast from "./Toast";
@@ -118,7 +118,7 @@ export default function ExportProductsForm() {
     try {
       const params = new URLSearchParams({ list: "1" });
       for (const id of selectedIds) params.append("categoryId", id);
-      const { ids, filename } = await fetchJson(`/api/products/export?${params}`);
+      const { ids, filenameBase } = await fetchJson(`/api/products/export?${params}`);
       if (ids.length === 0) {
         showToast("No products found — nothing to export", "error");
         return;
@@ -142,7 +142,7 @@ export default function ExportProductsForm() {
         setProgress({ done: Math.min(i + BATCH_SIZE, ids.length), total: ids.length });
       }
 
-      downloadCsv(filename, buildProductsCsv(rows, attributeCount));
+      downloadCsv(`${filenameBase}-${exportTimestamp()}.csv`, buildProductsCsv(rows, attributeCount));
       showToast(`Exported ${productCountLabel(ids.length)}`);
     } catch (err) {
       showToast(err.message, "error");
