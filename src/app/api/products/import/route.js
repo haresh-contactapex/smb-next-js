@@ -3,6 +3,7 @@ import { publicErrorMessage } from "@/lib/publicError";
 import { requireStaffPermission, permissionDeniedResponse } from "@/lib/auth/staffPermissions";
 import { importProductsFromCsv } from "@/lib/productImport";
 import { logAdminActivity } from "@/lib/notifications";
+import { listCategories } from "@/lib/categories";
 
 // Windows/Excel-exported CSVs are inconsistently reported — the file
 // extension is the reliable signal, MIME is only a secondary check.
@@ -29,14 +30,22 @@ export async function POST(request) {
       return fail("File exceeds the 5MB limit", 400);
     }
 
+    const categoryId = formData.get("categoryId");
+    let categoryPath = null;
+    if (categoryId && typeof categoryId === "string") {
+      const category = (await listCategories()).find((c) => c.id === categoryId);
+      if (!category) return fail("Category not found", 404);
+      categoryPath = category.parentPath ? `${category.parentPath} > ${category.name}` : category.name;
+    }
+
     const csvText = await file.text();
-    const data = await importProductsFromCsv(csvText);
+    const data = await importProductsFromCsv(csvText, { categoryPath });
     await logAdminActivity({
       actor: auth.user,
       action: "product.imported",
       entityType: "product",
       title: "Products imported from CSV",
-      description: `File: ${String(file.name || "upload.csv").slice(0, 80)}.`,
+      description: `File: ${String(file.name || "upload.csv").slice(0, 80)}${categoryPath ? ` into "${categoryPath}"` : ""}.`,
       metadata: { summary: data },
     });
 

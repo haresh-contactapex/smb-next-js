@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/admin-panel/Icon";
 import ImportToolbar from "./ImportToolbar";
@@ -23,6 +23,10 @@ function formatSize(bytes) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function categoryLabel(category) {
+  return category.parentPath ? `${category.parentPath} > ${category.name}` : category.name;
+}
+
 export default function ImportProductsForm() {
   const router = useRouter();
   const [file, setFile] = useState(null);
@@ -30,10 +34,25 @@ export default function ImportProductsForm() {
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState(null);
   const [toast, setToast] = useState({ message: "", visible: false, variant: "success" });
+  const [categories, setCategories] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
 
   const fileInputRef = useRef(null);
   const toastTimerRef = useRef(null);
   const importingRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json.success) setCategories(json.data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function showToast(message, variant = "success") {
     setToast({ message, visible: true, variant });
@@ -92,6 +111,7 @@ export default function ImportProductsForm() {
     try {
       const formData = new FormData();
       formData.append("file", file);
+      if (categoryId) formData.append("categoryId", categoryId);
       const res = await fetch("/api/products/import", { method: "POST", body: formData });
       const json = await res.json();
       if (!json.success) throw new Error(json.error || "Failed to import products");
@@ -150,6 +170,35 @@ export default function ImportProductsForm() {
             as <span className="font-mono">{ATTRIBUTE_COLUMNS.join(", ")}</span> — add as many pairs as you need
             (<span className="font-mono">attribute3_label</span>, …) on the product&apos;s first row.
           </p>
+
+          {categories.length > 0 && (
+            <div className="mb-4">
+              <label htmlFor="import-category" className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Assign to category (optional)
+              </label>
+              <div className="relative max-w-xs">
+                <select
+                  id="import-category"
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="field-input h-10 appearance-none pr-8 cursor-pointer"
+                >
+                  <option value="">No category — use each row&apos;s own category column</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {categoryLabel(cat)}
+                    </option>
+                  ))}
+                </select>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none">
+                  <Icon name="chevron-down" className="w-4 h-4" />
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1.5">
+                Every imported product is added to this category, alongside any category its own row specifies.
+              </p>
+            </div>
+          )}
 
           {!file ? (
             <div

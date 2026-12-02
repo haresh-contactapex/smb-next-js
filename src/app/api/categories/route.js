@@ -5,7 +5,7 @@ import { listCategories, createCategory } from "@/lib/categories";
 import { logAdminActivity } from "@/lib/notifications";
 
 export async function GET() {
-  const auth = await requireStaffPermission(["categories.view", "products.view", "products.create", "products.edit", "coupons.create", "coupons.edit"]);
+  const auth = await requireStaffPermission(["categories.view", "products.view", "products.create", "products.edit", "products.export", "products.import", "coupons.create", "coupons.edit"]);
   if (!auth.ok) return permissionDeniedResponse(auth);
 
   try {

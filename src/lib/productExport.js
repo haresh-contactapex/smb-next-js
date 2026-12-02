@@ -145,8 +145,8 @@ function buildRowsForProduct(product) {
   });
 }
 
-export async function exportProductsToCsv() {
-  const summaries = await listProducts();
+export async function exportProductsToCsv(categoryId = null) {
+  const summaries = await listProducts(categoryId);
   const productRows = [];
   let attributeCount = 1;
 

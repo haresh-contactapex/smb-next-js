@@ -218,7 +218,10 @@ function buildAttributes(row, rowNumber, errors) {
 // assembleProduct() in components/add-product/helpers.js). Every validation
 // problem across the group's rows is collected and thrown together so a
 // single bad product reports everything wrong with it in one pass.
-function mapGroupToProductPayload(group) {
+// `extraCategoryPath` (optional) is the category chosen for the whole import —
+// added alongside whatever the row's own `category` column says, not instead
+// of it, so a category-wise import still keeps per-row categories from the CSV.
+function mapGroupToProductPayload(group, extraCategoryPath) {
   const errors = [];
   const rows = group.rows;
   const firstRow = rows[0].row;
@@ -264,12 +267,14 @@ function mapGroupToProductPayload(group) {
 
   const handle = slugify(firstRow.handle || title);
   const media = splitList(firstRow.image_url).map((url) => ({ type: "image", url, name: null }));
+  const rowCategory = String(firstRow.category || "").trim();
 
   return {
     title,
     body_html: String(firstRow.description || "").trim(),
     product_type: String(firstRow.product_type || "").trim(),
-    category: String(firstRow.category || "").trim(),
+    category: rowCategory,
+    categories: [extraCategoryPath, rowCategory].filter(Boolean),
     collections: splitList(firstRow.collections),
     tags: splitList(firstRow.tags),
     handle,
@@ -309,8 +314,10 @@ function mapGroupToProductPayload(group) {
 // never aborts the rest of the file — it's recorded in `failed` and the
 // import continues. Rows that share a `handle` are imported as one variable
 // product (see groupRowsByProduct/buildOptionsAndVariants); every other row
-// is its own simple, single-SKU product.
-export async function importProductsFromCsv(csvText) {
+// is its own simple, single-SKU product. `categoryPath` (optional) assigns a
+// category-wise import's chosen category to every product in the file, on
+// top of any category the row itself specifies.
+export async function importProductsFromCsv(csvText, { categoryPath } = {}) {
   const rows = parseProductCsv(csvText);
 
   if (!rows.length) {
@@ -327,7 +334,7 @@ export async function importProductsFromCsv(csvText) {
     const firstRow = group.rows[0].row;
     const firstRowNumber = group.rows[0].rowNumber;
     try {
-      const payload = mapGroupToProductPayload(group);
+      const payload = mapGroupToProductPayload(group, categoryPath);
       await createProduct(payload);
       summary.created += 1;
     } catch (error) {

@@ -161,6 +161,14 @@ Key behavior worth calling out:
   Multi-value cells (`tags`, `collections`, `image_url`) are
   semicolon-separated; `category` uses the same `"Parent > Child"` path
   syntax as the rest of this section.
+- **Category-wise import**: the import form's optional "Assign to category"
+  dropdown (populated from `GET /api/categories`) sends `categoryId` as an
+  extra form field. The route resolves it to a `"Parent > Child"` path and
+  passes it to `importProductsFromCsv(csvText, { categoryPath })`, which adds
+  that path to every product's `categories[]` alongside whatever the row's
+  own `category` column already specified (not instead of it) — it becomes
+  the primary category (`categoryIds[0]`) since `categoryPathsFromPayload()`
+  puts it first.
 - **Variable products (with options/variants) are one row per variant.**
   `groupRowsByProduct()` groups every row that shares a non-empty `handle`
   into a single product; `buildOptionsAndVariants()` then reads each row's
@@ -184,6 +192,16 @@ column set `productImport.js` reads (simple products as one row, variable
 products as one row per variant, grouped by `handle`) — so an exported file
 can be re-imported unchanged, and it doubles as a full backup of the
 catalog.
+
+**Category-wise export**: the button's category dropdown (populated from
+`GET /api/categories`) sends the chosen category's id as a `categoryId` query
+param. The route resolves it with `getCategoryById()` (404 if unknown) and
+passes the id to `exportProductsToCsv(categoryId)` → `listProducts(categoryId)`,
+which restricts the listing to that category and its descendants (primary
+`category_id` or `product_categories` membership, via the same recursive
+rollup `listCategories()` uses for its `product_count`). Leaving the dropdown
+on "All categories" exports the whole catalog as before; a filtered export's
+filename gets a `-<category-slug>` suffix.
 
 Product attributes (the free-form Label/Value pairs in `product_attributes`)
 are written as `attribute1_label`, `attribute1_value`, `attribute2_label`, ...
