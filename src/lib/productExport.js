@@ -1,69 +1,7 @@
 import { listProducts, getProductById } from "./products";
+import { buildProductsCsv } from "./shared/productExportCsv";
 
 const MAX_OPTION_DIMENSIONS = 3;
-
-// Same column set src/lib/productImport.js reads — a file exported here can
-// be re-imported unchanged, including variable products (see
-// docs/category-product/workflow.md's "Import Products (CSV)" section for
-// the shared column contract).
-const BASE_CSV_COLUMNS = [
-  "handle",
-  "title",
-  "sku",
-  "price",
-  "compare_at_price",
-  "cost_per_item",
-  "barcode",
-  "description",
-  "category",
-  "product_type",
-  "tags",
-  "collections",
-  "status",
-  "charge_tax",
-  "track_quantity",
-  "physical_product",
-  "weight",
-  "weight_unit",
-  "hs_code",
-  "image_url",
-  "seo_title",
-  "seo_description",
-  "option1_name",
-  "option1_value",
-  "option2_name",
-  "option2_value",
-  "option3_name",
-  "option3_value",
-  "variant_sku",
-  "variant_price",
-  "variant_compare_at_price",
-  "variant_inventory_quantity",
-  "variant_weight",
-  "variant_weight_unit",
-  "variant_image_url",
-];
-
-// attribute1_label, attribute1_value, attribute2_label, ... — sized to the
-// product with the most attributes (never fewer than one pair, so the columns
-// are always visible), appended after the fixed columns so existing column
-// positions don't shift.
-function buildCsvColumns(attributeCount) {
-  const attributeColumns = [];
-  for (let n = 1; n <= attributeCount; n++) {
-    attributeColumns.push(`attribute${n}_label`, `attribute${n}_value`);
-  }
-  return [...BASE_CSV_COLUMNS, ...attributeColumns];
-}
-
-function toCsvField(value) {
-  const str = String(value ?? "");
-  return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-}
-
-function rowToCsvLine(columns, rowFields) {
-  return columns.map((col) => toCsvField(rowFields[col])).join(",");
-}
 
 function productLevelFields(product) {
   const attributeFields = {};
@@ -145,20 +83,32 @@ function buildRowsForProduct(product) {
   });
 }
 
-export async function exportProductsToCsv(categoryId = null) {
+// Ids of the products an export covers (the category and its descendants, or
+// everything), in the listing's order.
+export async function listExportProductIds(categoryId = null) {
   const summaries = await listProducts(categoryId);
-  const productRows = [];
+  return summaries.map((summary) => summary.id);
+}
+
+// The CSV rows for a batch of product ids (one row per simple product, one per
+// variant otherwise) plus the most attributes any of them has, so the caller
+// can size the attributeN_* columns once it has every batch.
+export async function exportProductRows(ids) {
+  const rows = [];
   let attributeCount = 1;
 
-  for (const summary of summaries) {
-    const product = await getProductById(summary.id);
+  for (const id of ids) {
+    const product = await getProductById(id);
     if (!product) continue;
     attributeCount = Math.max(attributeCount, product.attributes.length);
-    productRows.push(...buildRowsForProduct(product));
+    rows.push(...buildRowsForProduct(product));
   }
 
-  const columns = buildCsvColumns(attributeCount);
-  const lines = [columns.join(","), ...productRows.map((row) => rowToCsvLine(columns, row))];
+  return { rows, attributeCount };
+}
 
-  return { csv: lines.join("\r\n") + "\r\n", productCount: summaries.length };
+export async function exportProductsToCsv(categoryId = null) {
+  const ids = await listExportProductIds(categoryId);
+  const { rows, attributeCount } = await exportProductRows(ids);
+  return { csv: buildProductsCsv(rows, attributeCount), productCount: ids.length };
 }

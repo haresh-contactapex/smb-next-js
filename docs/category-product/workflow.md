@@ -185,7 +185,8 @@ Key behavior worth calling out:
 
 ## 6. Export Products (CSV)
 
-The **Export** button on `/all-products` (`ExportProductsButton.js`) calls
+The **Export** button on `/admin/all-products` opens the Export Products page
+(`/admin/all-products/export`, `src/components/export-products/`), which calls
 `GET /api/products/export`, backed by `src/lib/productExport.js`. It reads
 every product with `listProducts()` + `getProductById()` and writes the same
 column set `productImport.js` reads (simple products as one row, variable
@@ -193,15 +194,27 @@ products as one row per variant, grouped by `handle`) — so an exported file
 can be re-imported unchanged, and it doubles as a full backup of the
 catalog.
 
-**Category-wise export**: the button's category dropdown (populated from
-`GET /api/categories`) sends the chosen category's id as a `categoryId` query
-param. The route resolves it with `getCategoryById()` (404 if unknown) and
+**Category-wise export**: the export page lists "All products" plus the
+category tree (populated from `GET /api/categories`, searchable, with product
+counts) and an export summary card; the chosen category's id is sent as a
+`categoryId` query param. The page needs `products.export` (see
+`src/lib/routePermissions.js`). The route resolves it with `getCategoryById()` (404 if unknown) and
 passes the id to `exportProductsToCsv(categoryId)` → `listProducts(categoryId)`,
 which restricts the listing to that category and its descendants (primary
 `category_id` or `product_categories` membership, via the same recursive
-rollup `listCategories()` uses for its `product_count`). Leaving the dropdown
-on "All categories" exports the whole catalog as before; a filtered export's
+rollup `listCategories()` uses for its `product_count`). Leaving "All products"
+selected exports the whole catalog as before; a filtered export's
 filename gets a `-<category-slug>` suffix.
+
+**Progress bar**: the export page doesn't download one big response. It calls
+`GET /api/products/export?list=1[&categoryId=]` for the product ids, then
+`POST /api/products/export` with `{ ids }` (max 100, UUIDs only) in batches of
+25 — each returns `{ rows, attributeCount }` from `exportProductRows()` — and
+assembles the CSV in the browser with the pure `buildProductsCsv()` in
+`src/lib/shared/productExportCsv.js` (the same column layout the server's
+`exportProductsToCsv()` uses), updating a percentage bar after each batch.
+Cancel stops after the current batch. The plain `GET` (no `list`) still
+returns the whole `{ csv, filename, productCount }` for other callers.
 
 Product attributes (the free-form Label/Value pairs in `product_attributes`)
 are written as `attribute1_label`, `attribute1_value`, `attribute2_label`, ...

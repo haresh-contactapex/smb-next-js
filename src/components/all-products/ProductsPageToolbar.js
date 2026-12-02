@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/admin-panel/Breadcrumbs";
 import Icon from "@/components/admin-panel/Icon";
-import ExportProductsButton from "./ExportProductsButton";
 import { Can } from "@/components/providers/StaffPermissionsProvider";
 
 export default function ProductsPageToolbar() {
@@ -13,7 +12,13 @@ export default function ProductsPageToolbar() {
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <Can permission="products.export">
-          <ExportProductsButton />
+          <Link
+            href="/admin/all-products/export"
+            className="inline-flex items-center gap-2 px-4 h-10 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors w-fit"
+          >
+            <Icon name="download" className="w-4 h-4" />
+            Export
+          </Link>
         </Can>
         <Can permission="products.import">
           <Link

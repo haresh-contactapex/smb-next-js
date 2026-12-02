@@ -37,6 +37,7 @@ const ROUTE_RULES = [
   { prefix: "/admin/edit-category", permission: "categories.edit" },
 
   { path: "/admin/all-products/import", permission: "products.import" },
+  { path: "/admin/all-products/export", permission: "products.export" },
   { path: "/admin/all-products", permission: "products.view" },
   { path: "/admin/add-product", permission: "products.create" },
   { prefix: "/admin/edit-product", permission: "products.edit" },
