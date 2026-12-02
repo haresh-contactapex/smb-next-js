@@ -80,6 +80,7 @@ export async function generateMetadata() {
   return {
     title: `${name} | Wedding Bands`,
     description: `Shop wedding, anniversary, classic and eternity bands at ${name}.`,
+    robots: { index: false, follow: false },
     ...(settings?.faviconUrl ? { icons: { icon: settings.faviconUrl } } : {}),
   };
 }
