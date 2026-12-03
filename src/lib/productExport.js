@@ -84,10 +84,16 @@ function buildRowsForProduct(product) {
 }
 
 // Ids of the products an export covers (the chosen categories and their
-// descendants, or everything when none are given), in the listing's order.
+// descendants, or everything when none are given), grouped by (primary)
+// category so a multi-category export reads as one block per category
+// instead of interleaving them — listProducts() orders by created_at, which
+// mixes categories together whenever their products were added around the
+// same time. Array.prototype.sort is stable, so products that share a
+// category keep their created_at order within their group.
 export async function listExportProductIds(categoryIds = null) {
   const summaries = await listProducts(categoryIds);
-  return summaries.map((summary) => summary.id);
+  const sorted = [...summaries].sort((a, b) => a.category.localeCompare(b.category));
+  return sorted.map((summary) => summary.id);
 }
 
 // The CSV rows for a batch of product ids (one row per simple product, one per

@@ -208,6 +208,17 @@ filename gets a `-<category-slug>` suffix (`-<n>-categories` for several) and a
 `-YYYY-MM-DD-HHmmss` timestamp (the export page stamps it with the browser's
 local time via `exportTimestamp()`), e.g. `products-export-rings-2026-12-02-153045.csv`.
 
+`listProducts()` itself orders by `p.created_at DESC`, which is category-agnostic
+and interleaves categories whenever products from different ones were created
+around the same time — unhelpful for a "category-wise" file, where a reader
+expects every product of one category together. `listExportProductIds()`
+(`src/lib/productExport.js`) re-sorts the ids by the product's (primary)
+`category` name — a stable sort, so products that share a category keep their
+`created_at` order within their own group — before anything batches over
+them; `listProducts()`'s own `ORDER BY` is left alone since the main products
+table (`src/app/admin/all-products/page.js`) and the search API
+(`src/app/api/products/route.js`) still want plain `created_at DESC`.
+
 **Progress bar**: the export page doesn't download one big response. It calls
 `GET /api/products/export?list=1[&categoryId=...]` for the product ids, then
 `POST /api/products/export` with `{ ids }` (max 100, UUIDs only) in batches of
