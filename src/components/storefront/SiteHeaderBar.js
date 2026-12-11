@@ -62,7 +62,7 @@ export default function SiteHeaderBar({ navLinks, customer }) {
           <img
             src={logoUrl || "/storefront/logo.png"}
             alt={storeName || "shopmyband.com"}
-            className="h-6 sm:h-7 lg:h-6 xl:h-7 2xl:h-8 object-contain"
+            className="h-7 sm:h-8 lg:h-7 xl:h-8 2xl:h-10 object-contain"
           />
         </Link>
 
