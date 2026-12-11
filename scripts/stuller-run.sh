@@ -1,0 +1,25 @@
+#!/bin/bash
+# Nightly job (cron): refresh the Stuller data of each category into raw/<category>/, then rebuild
+# data/<category>/products.csv in the shop's import format. It only READS the shop database.
+cd "$(dirname "$0")" || exit 1
+LOG=shop-csv.log
+if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 1000000 ]; then tail -n 2000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"; fi
+exec 9>run.lock
+flock -n 9 || { echo "$(date '+%F %T') previous run still active, skipping" >> "$LOG"; exit 0; }
+
+PHP=/opt/cpanel/ea-php83/root/usr/bin/php
+NODE=/opt/cpanel/ea-nodejs22/bin/node
+status=0
+echo "$(date '+%F %T') run started" >> "$LOG"
+for c in contemporary-metal-bands womens-anniversary-band womens-classic-band lab-grown-diamond-wedding-bands; do
+  if ! $PHP stuller_variants.php "config-$c.php" >> "$LOG" 2>&1; then
+    echo "Stuller download failed for $c, using the previous Stuller data" | tee -a "$LOG"
+    status=1
+  fi
+done
+if ! $NODE --no-warnings stuller-sync-shop-csv.mjs >> "$LOG" 2>&1; then
+  echo "Building the shop CSV files failed, see $(pwd)/$LOG" | tee -a "$LOG"
+  status=1
+fi
+echo "$(date '+%F %T') run finished (status $status)" >> "$LOG"
+exit $status

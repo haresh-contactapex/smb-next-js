@@ -1,12 +1,239 @@
 [
-  { "category": "womens-anniversary-band", "handle": "seven-stone-natural-diamond-anniversary-band", "baseSku": "126652:120:P" },
-  { "category": "womens-anniversary-band", "handle": "floral-inspired-natural-diamond-anniversary-band", "baseSku": "126685:104:P" },
-  { "category": "womens-anniversary-band", "handle": "handcrafted-natural-diamond-anniversary-band", "baseSku": "126683:106:P" },
-  { "category": "womens-anniversary-band", "handle": "scattered-natural-diamond-anniversary-band", "baseSku": "126648:102:P" },
-  { "category": "womens-anniversary-band", "handle": "straight-baguette-diamond-anniversary-band", "baseSku": "689066:601:P" },
-  { "category": "womens-anniversary-band", "handle": "dazzling-natural-diamond-anniversary-band", "baseSku": "689039:601:P" },
-  { "category": "womens-anniversary-band", "handle": "marquise-diamond-womens-anniversary-band", "baseSku": "126605:101:P" },
-  { "category": "womens-anniversary-band", "handle": "cherishable-natural-diamond-anniversary-band", "baseSku": "126577:114:P" },
-  { "category": "womens-anniversary-band", "handle": "vintage-natural-diamond-anniversary-band", "baseSku": "126609:100:P" },
-  { "category": "womens-anniversary-band", "handle": "double-row-natural-diamond-anniversary-band", "baseSku": "126589:103:P" }
+  {
+    "category": "womens-anniversary-band",
+    "handle": "seven-stone-natural-diamond-anniversary-band",
+    "baseSku": "126652:120:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "floral-inspired-natural-diamond-anniversary-band",
+    "baseSku": "126685:104:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "handcrafted-natural-diamond-anniversary-band",
+    "baseSku": "126683:106:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "scattered-natural-diamond-anniversary-band",
+    "baseSku": "126648:102:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "straight-baguette-diamond-anniversary-band",
+    "baseSku": "689066:601:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "dazzling-natural-diamond-anniversary-band",
+    "baseSku": "689039:601:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "marquise-diamond-womens-anniversary-band",
+    "baseSku": "126605:101:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "cherishable-natural-diamond-anniversary-band",
+    "baseSku": "126577:114:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "vintage-natural-diamond-anniversary-band",
+    "baseSku": "126609:100:P"
+  },
+  {
+    "category": "womens-anniversary-band",
+    "handle": "double-row-natural-diamond-anniversary-band",
+    "baseSku": "126589:103:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "5-mm-beveled-edge-comfort-fit-flat-band-for-women",
+    "baseSku": "5977:787:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "womens-half-round-classic-wedding-band",
+    "baseSku": "IR6.5:138692:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "feminine-5-mm-flat-wedding-band",
+    "baseSku": "F7:622:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "womens-5mm-comfort-fit-classic-wedding-band",
+    "baseSku": "FIR4:206:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "stepped-edge-standard-fit-flat-band-for-women",
+    "baseSku": "FE6.5:138634:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "7mm-half-round-wedding-band-for-women",
+    "baseSku": "HRL7:106:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "standard-fit-womens-flat-tapered-wedding-band",
+    "baseSku": "FT6:2006:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "lightweight-comfort-fit2mm-half-round-band-for-women",
+    "baseSku": "IRL2:60006:P"
+  },
+  {
+    "category": "womens-classic-band",
+    "handle": "womens-centered-groove-comfort-fit-flat-band",
+    "baseSku": "VFIR7.5:2103:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "perfect-curved-wedding-band",
+    "baseSku": "127034:LG101:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-diamond-wedding-band",
+    "baseSku": "127009:LG105:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "ethereal-marquise-diamond-wedding-band",
+    "baseSku": "127012:LG107:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-magic-lab-grown-diamond-wedding-band",
+    "baseSku": "689055:LG601:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "round-lab-grown-diamond-wedding-band",
+    "baseSku": "126577:LG114:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "celestial-lab-grown-diamond-floating-band",
+    "baseSku": "689344:LG700:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "pear-perfection-diamond-wedding-band",
+    "baseSku": "126994:LG104:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "round-shaped-women-s-wedding-band",
+    "baseSku": "126972:LG100:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "rhodium-plated-womens-wedding-band",
+    "baseSku": "126956:LG105:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-cut-diamonds-wedding-band",
+    "baseSku": "126911:LG107:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-shaped-diamond-wedding-band",
+    "baseSku": "126953:LG108:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-cut-womens-wedding-band",
+    "baseSku": "126918:LG103:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "3-stone-round-diamond-wedding-band",
+    "baseSku": "126948:LG102:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "five-stone-lab-grown-wedding-band",
+    "baseSku": "126930:LG102:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-cut-lab-grown-diamond-wedding-band",
+    "baseSku": "126921:LG100:P"
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "lab-grown-baguette-diamond-wedding-band",
+    "baseSku": "126544:LG101:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "european-mens-titanium-wedding-band",
+    "baseSku": "57906:142:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "zirconium-mens-wedding-band",
+    "baseSku": "57905:190:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "cobalt-mens-wedding-band",
+    "baseSku": "57904:106:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "stepped-edge-cobalt-wedding-band-for-men",
+    "baseSku": "57902:106:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "mens-knife-edge-titanium-wedding-band",
+    "baseSku": "57901:142:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "cobalt-beveled-edge-wedding-band-for-men",
+    "baseSku": "57900:106:P"
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "tungsten-beveled-edge-mens-wedding-band",
+    "baseSku": "TAR52266:611:P",
+    "colors": {
+      "18K Rose Gold PVD and Black PVD": "Tungsten"
+    }
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "black-pvd-tungsten-8-mm-half-round-wedding-band",
+    "baseSku": "TAR52264:630:P",
+    "colors": {
+      "18K Rose Gold PVD and Black PVD": "Tungsten"
+    }
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "8-mm-black-pvd-tungsten-flat-edge-wedding-band",
+    "baseSku": "TAR52263:630:P",
+    "colors": {
+      "18K Rose Gold PVD and Black PVD": "Tungsten"
+    }
+  },
+  {
+    "category": "contemporary-metal-bands",
+    "handle": "tungsten-half-round-mens-wedding-band",
+    "baseSku": "TAR52269:630:P",
+    "colors": {
+      "18K Rose Gold PVD": "Tungsten"
+    }
+  }
 ]
