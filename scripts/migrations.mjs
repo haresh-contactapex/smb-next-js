@@ -5,6 +5,7 @@ export const MIGRATIONS = [
   "docs/category-product/category-product-catalog-database-schema.sql",
   "docs/media/media-library-schema.sql",
   "docs/category-product/product-categories-table-only.sql",
+  "docs/category-product/product-variant-gallery-only.sql",
   "docs/auth/customers-table-only.sql",
   "docs/my-account/users-table-only.sql",
   "docs/my-account/addresses-table-only.sql",

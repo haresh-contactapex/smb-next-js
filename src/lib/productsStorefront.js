@@ -311,6 +311,8 @@ function toStorefrontVariant(row, productPrice, productCompareAtPrice) {
     id: row.id,
     sku: row.sku || "",
     imageUrl: variantImageUrl(row.image_url),
+    // Every photo of this variant (metal), main photo first; empty = the page keeps the product media.
+    gallery: Array.isArray(row.gallery_urls) ? row.gallery_urls.map(variantImageUrl).filter(Boolean) : [],
     options: row.options,
     price: moneyOrNull(row.price) ?? productPrice,
     compareAtPrice: moneyOrNull(row.compare_at_price) ?? productCompareAtPrice,
@@ -390,7 +392,7 @@ export async function getStorefrontProductByHandle(handle, { includeDraft = fals
     `,
     sql`
       SELECT
-        v.id, v.sku, v.price, v.compare_at_price, v.inventory_quantity, v.inventory_management, v.image_url,
+        v.id, v.sku, v.price, v.compare_at_price, v.inventory_quantity, v.inventory_management, v.image_url, v.gallery_urls,
         COALESCE(json_object_agg(o.name, ov.value ORDER BY o.position) FILTER (WHERE o.name IS NOT NULL), '{}'::json) AS options
       FROM product_variants v
       LEFT JOIN variant_option_values vov ON vov.variant_id = v.id

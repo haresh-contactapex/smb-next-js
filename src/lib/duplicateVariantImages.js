@@ -25,9 +25,11 @@ const isRemote = (url) => /^https?:\/\//i.test(url);
 
 export async function mergeDuplicateVariantImages(product) {
   const media = product.images || [];
-  const stray = [...new Set((product.variants || []).map((v) => v.imageUrl).filter(Boolean))].filter(
-    (url) => !media.includes(url) && isRemote(url),
-  );
+  // A variant with its own gallery (its metal's full photo set) is left alone: its photos are
+  // deliberate, and downloading each one here would only slow the page down.
+  const stray = [
+    ...new Set((product.variants || []).filter((v) => !v.gallery?.length).map((v) => v.imageUrl).filter(Boolean)),
+  ].filter((url) => !media.includes(url) && isRemote(url));
   if (!media.length || !stray.length) return product;
 
   const mediaByHash = new Map();

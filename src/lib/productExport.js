@@ -79,6 +79,8 @@ function buildRowsForProduct(product) {
       variant_weight: variant.weight,
       variant_weight_unit: variant.weight_unit,
       variant_image_url: variant.image?.url || "",
+      // Every photo of the variant, ";"-separated like image_url.
+      variant_gallery_urls: (variant.gallery || []).join(";"),
     };
   });
 }

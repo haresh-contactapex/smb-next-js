@@ -52,9 +52,10 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
   const { setVariant } = useVariantImage();
   const variantId = variant?.id ?? null;
   const variantImage = variant?.imageUrl ?? null;
+  const variantGallery = variant?.gallery;
   useEffect(() => {
-    setVariant({ id: variantId, imageUrl: variantImage });
-  }, [variantId, variantImage, setVariant]);
+    setVariant({ id: variantId, imageUrl: variantImage, gallery: variantGallery });
+  }, [variantId, variantImage, variantGallery, setVariant]);
 
   const price = variant ? variant.price : product.price;
   const compareAtPrice = variant ? variant.compareAtPrice : product.compareAtPrice;

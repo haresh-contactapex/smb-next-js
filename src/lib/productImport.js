@@ -175,6 +175,7 @@ function buildOptionsAndVariants(groupRows, defaultWeightUnit, errors) {
       weight: variantWeight ?? "",
       weight_unit: variantWeightUnit || defaultWeightUnit,
       image: variantImageUrl ? { url: variantImageUrl, name: null } : null,
+      gallery: splitList(row.variant_gallery_urls),
     });
   });
 

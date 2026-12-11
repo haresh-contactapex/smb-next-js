@@ -59,8 +59,12 @@ function MainPhoto({ src, alt }) {
 // shows another one until the shopper next changes a color or size, which
 // brings the variant's photo back. Clicking the image opens the lightbox on it.
 export default function ProductGallery({ images, variantImages = [], title, lightboxClassName = "" }) {
-  const { variantImage, variantKey } = useVariantImage();
-  const photos = useMemo(() => galleryPhotos(images, variantImages), [images, variantImages]);
+  const { variantImage, variantGallery, variantKey } = useVariantImage();
+  // A variant (metal) that carries its own set of photos shows exactly those; otherwise the product's.
+  const photos = useMemo(
+    () => (variantGallery.length ? [...new Set(variantGallery)] : galleryPhotos(images, variantImages)),
+    [variantGallery, images, variantImages]
+  );
 
   // A manual pick lasts only until the shopper changes any color or size (a new
   // variant), even when the new variant happens to use the same photo.

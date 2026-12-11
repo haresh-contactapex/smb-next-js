@@ -242,6 +242,7 @@ export async function getProductById(id) {
       weight: v.weight !== null ? String(v.weight) : "",
       weight_unit: v.weight_unit,
       image: v.image_url ? { url: v.image_url, name: null } : null,
+      gallery: Array.isArray(v.gallery_urls) ? v.gallery_urls : [],
     })),
   };
 }

@@ -84,7 +84,21 @@ async function dedupeSkusGlobally(variants) {
   });
 }
 
+// A variant's photo gallery as the payload states it, or, when the payload says nothing
+// (the admin form does not edit galleries), the one the same SKU had before this save.
+function galleryFor(variant, previousGalleryBySku) {
+  const source = Array.isArray(variant.gallery) ? variant.gallery : previousGalleryBySku.get(variant.sku) || [];
+  return source.filter((url) => typeof url === "string" && url && !isLocalOnlyUrl(url));
+}
+
 async function replaceChildRows(productId, payload, categoryIds) {
+  // Variants are deleted and re-created below, so read their galleries first.
+  const previousGalleryBySku = new Map(
+    (await sql`SELECT sku, gallery_urls FROM product_variants WHERE product_id = ${productId} AND sku IS NOT NULL`).map(
+      (row) => [row.sku, row.gallery_urls || []]
+    )
+  );
+
   await sql`DELETE FROM product_categories WHERE product_id = ${productId}`;
   await sql`DELETE FROM product_options WHERE product_id = ${productId}`;
   await sql`DELETE FROM product_media WHERE product_id = ${productId}`;
@@ -192,6 +206,7 @@ async function replaceChildRows(productId, payload, categoryIds) {
         "weight",
         "weight_unit",
         "image_url",
+        "gallery_urls",
       ],
       dedupedVariants.map((v) => [
         productId,
@@ -203,6 +218,7 @@ async function replaceChildRows(productId, payload, categoryIds) {
         v.weight === "" ? null : v.weight,
         v.weight_unit,
         v.image?.url || null,
+        galleryFor(v, previousGalleryBySku),
       ]),
       "id"
     );

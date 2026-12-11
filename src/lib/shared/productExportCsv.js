@@ -42,6 +42,7 @@ export const BASE_CSV_COLUMNS = [
   "variant_weight",
   "variant_weight_unit",
   "variant_image_url",
+  "variant_gallery_urls",
 ];
 
 // attribute1_label, attribute1_value, attribute2_label, ... — sized to the

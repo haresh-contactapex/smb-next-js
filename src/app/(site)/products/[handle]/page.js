@@ -120,7 +120,9 @@ export default async function ProductPage({ params, searchParams }) {
   // The photo the page opens on is the default variant's own, using the same default
   // the purchase panel starts on, so there is no swap after the page loads.
   const startVariant = defaultVariant(purchaseProduct);
-  const initialVariant = startVariant ? { id: startVariant.id, imageUrl: startVariant.imageUrl } : null;
+  const initialVariant = startVariant
+    ? { id: startVariant.id, imageUrl: startVariant.imageUrl, gallery: startVariant.gallery }
+    : null;
   // Every color's photo, in option order, so the gallery can offer each one as a thumbnail.
   const variantImages = orderedVariantImages(purchaseProduct);
   // Home > the product's own category (with its parents) > the product. A product
