@@ -1,3 +1,4 @@
+import { socialMeta } from "@/lib/socialMeta";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPublishedBlogPost } from "@/lib/blog";
@@ -27,14 +28,16 @@ export async function generateMetadata({ params }) {
     ...(origin ? { metadataBase: new URL(origin) } : {}),
     title,
     description,
-    openGraph: {
+    ...(await socialMeta({
+      image: post.featuredImageUrl && origin ? { url: post.featuredImageUrl, alt: post.featuredImageAlt || post.title } : undefined,
       type: "article",
-      title,
-      description,
-      publishedTime: post.publishedOn || undefined,
-      authors: post.author ? [post.author] : undefined,
-      images: post.featuredImageUrl && origin ? [{ url: post.featuredImageUrl, alt: post.featuredImageAlt || post.title }] : undefined,
-    },
+      extraOpenGraph: {
+        title,
+        description,
+        publishedTime: post.publishedOn || undefined,
+        authors: post.author ? [post.author] : undefined,
+      },
+    })),
   };
 }
 

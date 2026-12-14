@@ -8,6 +8,7 @@ import { getProductsSettings } from "@/lib/productsSettings";
 import { getSecuritySettings } from "@/lib/securitySettings";
 import { getIntegrationsSettings } from "@/lib/integrationsSettings";
 import { getSiteOrigin } from "@/lib/siteUrl";
+import { DEFAULT_SOCIAL_IMAGE } from "@/lib/socialMeta";
 
 // Self-hosted (src/fonts, the Google Fonts "latin" variable file) so `next build` never has to download it:
 // the cPanel host's connection to Google Fonts is unreliable and a failed download fails the whole build.
@@ -85,6 +86,10 @@ export async function generateMetadata() {
     ...(origin ? { metadataBase: new URL(origin), alternates: { canonical: "./" } } : {}),
     title: `${name} | Wedding Bands`,
     description: `Shop wedding, anniversary, classic and eternity bands at ${name}.`,
+    // Open Graph for every page: type, site name and the page's own address. A page's title and
+    // description are carried into og:title / og:description by Next when they are not set here.
+    openGraph: { type: "website", siteName: name, url: "./", locale: "en_US", images: [{ url: DEFAULT_SOCIAL_IMAGE }] },
+    twitter: { card: "summary_large_image", images: [DEFAULT_SOCIAL_IMAGE] },
     robots: { index: false, follow: false },
     verification: { google: "00iPwIEmWcnHGd46iAljsUlPRN6Dw2e5rUIiF0geWxY" },
     ...(settings?.faviconUrl ? { icons: { icon: settings.faviconUrl } } : {}),
