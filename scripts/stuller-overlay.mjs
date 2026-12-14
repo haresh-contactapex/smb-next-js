@@ -31,6 +31,22 @@ const photosOf = (row) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+// The band sizes every product is sold in (5 to 10 in half steps).
+export const BAND_SIZES = ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"];
+
+// Stuller's file has one row per metal. Returns { fields, rows } with one row per metal and band size, a BandSize
+// column right after Metal, everything else repeated (Stuller prices a style by metal, not by size). Rows that
+// already have a BandSize are left alone, so running it twice changes nothing.
+export function expandBandSizes(fields, rows) {
+  if (fields.includes("BandSize")) return { fields, rows };
+  const at = fields.indexOf("Metal");
+  const outFields = [...fields];
+  outFields.splice(at === -1 ? outFields.length : at + 1, 0, "BandSize");
+  const out = [];
+  for (const row of rows) for (const size of BAND_SIZES) out.push({ ...row, BandSize: size });
+  return { fields: outFields, rows: out };
+}
+
 export function applyStuller(rows, entries, getStullerRows, options) {
   const keepPrices = Boolean(options && options.keepPrices);
   const report = [];

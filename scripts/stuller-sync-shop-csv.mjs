@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { applyStuller } from "./stuller-overlay.mjs";
+import { applyStuller, expandBandSizes } from "./stuller-overlay.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = process.env.APP_DIR || path.join(os.homedir(), "public_html");
@@ -88,6 +88,17 @@ for (const folder of folders) {
     const target = path.join(dir, "products.csv");
     writeFileSync(target + ".tmp", lines.join("\r\n") + "\r\n", "utf8");
     renameSync(target + ".tmp", target);
+
+    // The Stuller file gets one row per metal and band size (5 to 10), as the shop sells them.
+    const rawFile = path.join(rawDir, folder, "products.csv");
+    const rawParsed = Papa.parse(readFileSync(rawFile, "utf8").replace(/^\uFEFF/, ""), { header: true, skipEmptyLines: true });
+    const expanded = expandBandSizes(rawParsed.meta.fields, rawParsed.data);
+    if (expanded.rows !== rawParsed.data) {
+      const rawCsv = Papa.unparse({ fields: expanded.fields, data: expanded.rows.map((r) => expanded.fields.map((f) => r[f] ?? "")) }, { newline: "\r\n" });
+      writeFileSync(rawFile + ".tmp", rawCsv + "\r\n", "utf8");
+      renameSync(rawFile + ".tmp", rawFile);
+      stullerCache.delete(folder);
+    }
 
     console.log(stamp() + " " + folder + ": " + rows.length + " rows, " + changedVariants + " variants updated -> " + target);
     for (const line of report) if (line.startsWith("!!") || line.includes("not in the map") || line.includes("left as is")) console.log("   " + line.trim());

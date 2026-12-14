@@ -43,7 +43,7 @@ function getStullerRows(category) {
   return stullerCache.get(category);
 }
 
-const parsed = Papa.parse(readFileSync(exportFile, "utf8").replace(/^﻿/, ""), {
+const parsed = Papa.parse(readFileSync(exportFile, "utf8").replace(/^\uFEFF/, ""), {
   header: true,
   skipEmptyLines: true,
 });
