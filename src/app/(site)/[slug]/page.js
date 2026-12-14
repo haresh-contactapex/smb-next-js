@@ -4,6 +4,9 @@ import Breadcrumb from "@/components/storefront/Breadcrumb";
 import CmsEmbeds from "@/components/storefront/CmsEmbeds";
 import { getPublishedCmsPage } from "@/lib/cms";
 import { utilityCssFor } from "@/lib/utilityCss";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { breadcrumbSchema, webPageSchema } from "@/lib/shared/structuredData";
 
 // Content pages written in the admin panel under CMS (About Us, Privacy Policy, Ring
 // Size Calculator ...). Next serves the storefront's own routes (/cart, /collections/...)
@@ -46,6 +49,10 @@ export default async function CmsContentPage({ params }) {
   // Tailwind classes typed into the page (ml-[40px], text-[#376d99]) get their CSS here, built from the page's own HTML.
   const utilityCss = await utilityCssFor(page.contentHtml);
   const styles = utilityCss && <style dangerouslySetInnerHTML={{ __html: utilityCss }} />;
+  const schemaCtx = await loadSchemaContext().catch(() => null);
+  const schema = schemaCtx
+    ? [webPageSchema(page, schemaCtx), breadcrumbSchema([{ label: "Home", href: "/" }, { label: page.title }], schemaCtx, `/${page.slug}`)]
+    : [];
   const embeds = page.contentHtml.includes("cms-embed-") && <CmsEmbeds target="cms-article" />;
 
   if (isLandingPage(page.contentHtml)) {
@@ -53,6 +60,7 @@ export default async function CmsContentPage({ params }) {
     const html = page.contentHtml.includes("<h1") ? page.contentHtml : page.contentHtml.replace(/<h2([ >])/, "<h1$1").replace("</h2>", "</h1>");
     return (
       <div className="w-full bg-white">
+        <JsonLd data={schema} />
         {styles}
         {!html.includes("<h1") && <h1 className="sr-only">{page.title}</h1>}
         <article id="cms-article" className="cms-wide" dangerouslySetInnerHTML={{ __html: html }} />
@@ -63,6 +71,7 @@ export default async function CmsContentPage({ params }) {
 
   return (
     <div className="w-full bg-white">
+      <JsonLd data={schema} />
       {styles}
       {/* Heading band: the title with the breadcrumb under it. The rounded top
           corners match the curve the header uses into the announcement bar. */}

@@ -4,6 +4,9 @@ import HomeNewsletter from "@/components/storefront/home/HomeNewsletter";
 import { listStorefrontProductsPage } from "@/lib/products";
 import { getHomePageContent } from "@/lib/homePage";
 import { HERO_PHOTO_RATIOS } from "@/lib/shared/homePage";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { siteSchema } from "@/lib/shared/structuredData";
 
 // The page content is edited in the admin panel (CMS -> Home Page), and the highlights
 // read the live catalog, so never prerender at build time.
@@ -48,9 +51,11 @@ async function loadHighlights() {
 export default async function HomePage() {
   const [content, { mostLoved, newArrivals }] = await Promise.all([getHomePageContent(), loadHighlights()]);
   const { hero, perks, collections, story, assurances } = content;
+  const schemaCtx = await loadSchemaContext().catch(() => null);
 
   return (
     <>
+      {schemaCtx && <JsonLd data={siteSchema(schemaCtx, { description: metadata.description, contact: schemaCtx.contact })} />}
       {/* Hero: text on the left; on large screens the photos fill the right 40% edge to edge. */}
       <section className="relative overflow-hidden fade-in-up lg:h-[clamp(420px,49.5vw,760px)]">
         <div className="px-4 sm:px-8 pt-10 pb-8 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[56%] lg:items-center lg:pl-[7.4vw] lg:pr-[3vw] lg:py-0">

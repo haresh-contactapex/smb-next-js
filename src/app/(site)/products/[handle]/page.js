@@ -17,7 +17,11 @@ import { getProductsSettings } from "@/lib/productsSettings";
 import { getProductEngraving } from "@/lib/engraving";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { requireStaffPermission } from "@/lib/auth/staffPermissions";
+import { socialMeta } from "@/lib/socialMeta";
 import { metalFromOptions } from "@/lib/shared/imageAlt";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { breadcrumbSchema, productSchema } from "@/lib/shared/structuredData";
 
 // Reads live catalog data, so never prerender it at build time.
 export const dynamic = "force-dynamic";
@@ -75,6 +79,7 @@ export async function generateMetadata({ params, searchParams }) {
     robots: preview ? { index: false, follow: false } : undefined,
     title: product.seoTitle || `${product.title} | shopmyband.com`,
     description: product.seoDescription || undefined,
+    ...(await socialMeta({ image: product.images?.[0] })),
   };
 }
 
@@ -97,11 +102,12 @@ export default async function ProductPage({ params, searchParams }) {
   if (!product) notFound();
 
   // `engraving` is null unless Settings -> Engraving and this product's own setting say so.
-  const [reviews, supportEmail, allowReviews, engraving] = await Promise.all([
+  const [reviews, supportEmail, allowReviews, engraving, schemaCtx] = await Promise.all([
     loadReviews(product.id),
     loadSupportEmail(),
     loadAllowReviews(),
     getProductEngraving(product.id),
+    loadSchemaContext().catch(() => null),
   ]);
 
   // Only what the client components need; the description and image list stay server-side.
@@ -147,8 +153,15 @@ export default async function ProductPage({ params, searchParams }) {
     hoverImage: product.images[1] || product.images[0] || null,
   };
 
+  // Structured data for search engines: not for a draft preview, which is hidden from them.
+  const schema =
+    schemaCtx && product.status !== "DRAFT"
+      ? [productSchema(product, schemaCtx, { reviews }), breadcrumbSchema(breadcrumbItems, schemaCtx, `/products/${product.handle}`)]
+      : [];
+
   return (
     <div>
+      <JsonLd data={schema} />
       {product.status === "DRAFT" && (
         <p role="status" className="bg-amber-100 text-amber-900 text-center text-sm font-medium px-4 py-2">
           Draft preview &mdash; this product is not visible to customers until it is set to Active.

@@ -2,6 +2,10 @@ import { notFound } from "next/navigation";
 import ProductListing from "@/components/storefront/ProductListing";
 import { STOREFRONT_PAGE_SIZE, listStorefrontFilterOptions, listStorefrontProductsPage } from "@/lib/products";
 import { getVisibleCategoryBySlug } from "@/lib/categories";
+import { socialMeta } from "@/lib/socialMeta";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { breadcrumbSchema, collectionSchema } from "@/lib/shared/structuredData";
 
 // Reads live catalog data, so never prerender it at build time.
 export const dynamic = "force-dynamic";
@@ -21,6 +25,7 @@ export async function generateMetadata({ params }) {
   return {
     title: category.seoTitle || `${category.name} | shopmyband.com`,
     description: category.seoDescription || undefined,
+    ...(await socialMeta({ image: category.imageUrl && !category.imageUrl.startsWith("blob:") ? category.imageUrl : undefined })),
   };
 }
 
@@ -51,10 +56,18 @@ export default async function CollectionPage({ params }) {
   // just skips the banner rather than showing an empty gray box. A `blob:` URL
   // is a stale browser-only preview that was never actually uploaded, so it can
   // never resolve here and is treated the same as no image.
+  const schemaCtx = category ? await loadSchemaContext().catch(() => null) : null;
+  const schema = schemaCtx
+    ? [
+        collectionSchema(category, products, schemaCtx),
+        breadcrumbSchema([{ label: "Home", href: "/" }, { label: category.name }], schemaCtx, `/collections/${category.slug}`),
+      ]
+    : [];
   const heroImage = category?.imageUrl && !category.imageUrl.startsWith("blob:") ? category.imageUrl : null;
 
   return (
     <>
+      <JsonLd data={schema} />
       {heroImage && (
         <div className="w-full fade-in-up delay-100">
           {/* Rounded top corners (matching the header's own curve into the announcement
