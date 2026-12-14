@@ -7,6 +7,7 @@ import { getCurrencyTaxSettings } from "@/lib/currencyTaxSettings";
 import { getProductsSettings } from "@/lib/productsSettings";
 import { getSecuritySettings } from "@/lib/securitySettings";
 import { getIntegrationsSettings } from "@/lib/integrationsSettings";
+import { getSiteOrigin } from "@/lib/siteUrl";
 
 // Self-hosted (src/fonts, the Google Fonts "latin" variable file) so `next build` never has to download it:
 // the cPanel host's connection to Google Fonts is unreliable and a failed download fails the whole build.
@@ -77,7 +78,11 @@ async function loadIntegrationsSettings() {
 export async function generateMetadata() {
   const settings = await loadGeneralSettings();
   const name = settings?.storeName || "Shop Wedding Band";
+  const origin = await getSiteOrigin();
   return {
+    // "./" resolves against each page's own path, so every page gets <link rel="canonical"> to its own
+    // address (no query string). Needs metadataBase, which is the SITE_URL (or the request host).
+    ...(origin ? { metadataBase: new URL(origin), alternates: { canonical: "./" } } : {}),
     title: `${name} | Wedding Bands`,
     description: `Shop wedding, anniversary, classic and eternity bands at ${name}.`,
     robots: { index: false, follow: false },
