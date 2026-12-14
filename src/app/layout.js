@@ -96,6 +96,16 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* Google Tag Manager / Analytics (GTM-K5FQGQQL) */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5FQGQQL" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());",
+          }}
+        />
+      </head>
       <body
         className="bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-200 antialiased"
         suppressHydrationWarning
