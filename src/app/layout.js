@@ -81,6 +81,7 @@ export async function generateMetadata() {
     title: `${name} | Wedding Bands`,
     description: `Shop wedding, anniversary, classic and eternity bands at ${name}.`,
     robots: { index: false, follow: false },
+    verification: { google: "00iPwIEmWcnHGd46iAljsUlPRN6Dw2e5rUIiF0geWxY" },
     ...(settings?.faviconUrl ? { icons: { icon: settings.faviconUrl } } : {}),
   };
 }
