@@ -28,7 +28,7 @@ export const DEFAULT_HOME_PAGE = {
     intro:
       "Whether you're searching for classic diamond wedding bands, unique men's wedding bands, or gold wedding bands for women, Shop Wedding Band has you covered. Our collection includes an array of stunning eternity bands, and more. If you're looking for a touch of luxury, we also offer rose gold wedding bands.",
     buttonLabel: "Shop Now",
-    buttonHref: "/women-wedding-bands",
+    buttonHref: "/wedding-band",
     photosLeft: [
       { src: "/storefront/wedding-bands/hero.jpg", alt: "Hands wearing wedding bands", position: "60% center" },
       { src: "/storefront/wwb_top_banner.jpg", alt: "Hand holding stacked diamond bands", position: "72% center" },
