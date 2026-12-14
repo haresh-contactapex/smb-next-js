@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import StoreIcon from "./icons";
-import ImageLightbox, { imageAlt } from "./ImageLightbox";
+import ImageLightbox from "./ImageLightbox";
+import { productImageAlt } from "@/lib/shared/imageAlt";
 import useImageLoaded from "./useImageLoaded";
 import { galleryPhotos } from "./galleryImages";
 import { useVariantImage } from "./VariantImageProvider";
@@ -59,7 +60,7 @@ function MainPhoto({ src, alt }) {
 // shows another one until the shopper next changes a color or size, which
 // brings the variant's photo back. Clicking the image opens the lightbox on it.
 export default function ProductGallery({ images, variantImages = [], title, lightboxClassName = "" }) {
-  const { variantImage, variantGallery, variantKey } = useVariantImage();
+  const { variantImage, variantGallery, variantKey, variantMetal } = useVariantImage();
   // A variant (metal) that carries its own set of photos shows exactly those; otherwise the product's.
   const photos = useMemo(
     () => (variantGallery.length ? [...new Set(variantGallery)] : galleryPhotos(images, variantImages)),
@@ -173,7 +174,7 @@ export default function ProductGallery({ images, variantImages = [], title, ligh
           aria-haspopup="dialog"
           className={`group relative block aspect-square w-full overflow-hidden rounded-md lg:max-h-[calc(100vh-8rem)] [@media(hover:hover)]:cursor-none ${FOCUS_RING}`}
         >
-          <MainPhoto key={current} src={current} alt={imageAlt(title, index)} />
+          <MainPhoto key={current} src={current} alt={productImageAlt({ title, metal: variantMetal, index })} />
           <span
             ref={markerRef}
             aria-hidden="true"
@@ -199,6 +200,7 @@ export default function ProductGallery({ images, variantImages = [], title, ligh
         <ImageLightbox
           images={photos}
           title={title}
+          metal={variantMetal}
           startIndex={index}
           onClose={closeLightbox}
           onIndexChange={(i) => choose(photos[i])}

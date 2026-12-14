@@ -7,6 +7,7 @@ const VariantImageContext = createContext({
   variantImage: null,
   variantGallery: NO_GALLERY,
   variantKey: null,
+  variantMetal: "",
   setVariant: () => {},
 });
 
@@ -20,6 +21,7 @@ export function useVariantImage() {
 const toSelected = (variant) => ({
   id: variant?.id ?? null,
   imageUrl: variant?.imageUrl ?? null,
+  metal: variant?.metal ?? "",
   gallery: variant?.gallery?.length ? variant.gallery : NO_GALLERY,
 });
 
@@ -36,14 +38,14 @@ export default function VariantImageProvider({ initialVariant = null, children }
   const setVariant = useCallback((variant) => {
     const next = toSelected(variant);
     setSelected((current) =>
-      current.id === next.id && current.imageUrl === next.imageUrl && sameGallery(current.gallery, next.gallery)
+      current.id === next.id && current.imageUrl === next.imageUrl && current.metal === next.metal && sameGallery(current.gallery, next.gallery)
         ? current
         : next
     );
   }, []);
 
   const value = useMemo(
-    () => ({ variantImage: selected.imageUrl, variantGallery: selected.gallery, variantKey: selected.id, setVariant }),
+    () => ({ variantImage: selected.imageUrl, variantGallery: selected.gallery, variantKey: selected.id, variantMetal: selected.metal, setVariant }),
     [selected, setVariant]
   );
   return <VariantImageContext.Provider value={value}>{children}</VariantImageContext.Provider>;

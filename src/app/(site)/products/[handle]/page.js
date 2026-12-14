@@ -17,6 +17,7 @@ import { getProductsSettings } from "@/lib/productsSettings";
 import { getProductEngraving } from "@/lib/engraving";
 import { sanitizeHtml } from "@/lib/sanitizeHtml";
 import { requireStaffPermission } from "@/lib/auth/staffPermissions";
+import { metalFromOptions } from "@/lib/shared/imageAlt";
 
 // Reads live catalog data, so never prerender it at build time.
 export const dynamic = "force-dynamic";
@@ -121,7 +122,7 @@ export default async function ProductPage({ params, searchParams }) {
   // the purchase panel starts on, so there is no swap after the page loads.
   const startVariant = defaultVariant(purchaseProduct);
   const initialVariant = startVariant
-    ? { id: startVariant.id, imageUrl: startVariant.imageUrl, gallery: startVariant.gallery }
+    ? { id: startVariant.id, imageUrl: startVariant.imageUrl, gallery: startVariant.gallery, metal: metalFromOptions(startVariant.options) }
     : null;
   // Every color's photo, in option order, so the gallery can offer each one as a thumbnail.
   const variantImages = orderedVariantImages(purchaseProduct);

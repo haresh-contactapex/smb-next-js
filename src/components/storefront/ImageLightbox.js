@@ -4,14 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import StoreIcon from "./icons";
 import useImageLoaded from "./useImageLoaded";
+import { productImageAlt } from "@/lib/shared/imageAlt";
 
 const SWIPE_DISTANCE = 50;
 const ROUND_BUTTON =
   "flex items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4920a] focus-visible:ring-offset-2 focus-visible:ring-offset-black";
-
-export function imageAlt(title, index) {
-  return index === 0 ? title : `${title} – view ${index + 1}`;
-}
 
 // Shimmer placeholder until the photo arrives. Keyed by src so each photo
 // starts unloaded.
@@ -39,7 +36,7 @@ function LightboxImage({ src, alt }) {
 // Full-screen photo viewer: dark backdrop, round prev/next arrows, a close
 // button and an "n / total" counter. Keyboard (Esc, arrows, Tab trap), swipe
 // and backdrop click all work; page scroll is locked and focus is restored.
-export default function ImageLightbox({ images, title, startIndex = 0, onClose, onIndexChange, className = "" }) {
+export default function ImageLightbox({ images, title, metal = "", startIndex = 0, onClose, onIndexChange, className = "" }) {
   const [index, setIndex] = useState(startIndex);
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
@@ -136,7 +133,7 @@ export default function ImageLightbox({ images, title, startIndex = 0, onClose, 
       onTouchEnd={onTouchEnd}
       className={`lightbox-enter fixed inset-0 z-[100] flex items-center justify-center bg-black/80 ${className}`}
     >
-      <LightboxImage key={images[index]} src={images[index]} alt={imageAlt(title, index)} />
+      <LightboxImage key={images[index]} src={images[index]} alt={productImageAlt({ title, metal, index })} />
 
       <button
         ref={closeRef}

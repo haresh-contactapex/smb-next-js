@@ -7,6 +7,7 @@ import { WEIGHT_UNITS } from "@/data/addProductData";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
 import { getCurrencySymbol } from "@/lib/currency";
 import { slugify, sanitizeDecimal, sanitizeInteger, isMissingUpload } from "./helpers";
+import { metalFromOptions, productImageAlt } from "@/lib/shared/imageAlt";
 
 function OptionRow({ option, onNameChange, onRemove, onAddValue, onRemoveValue, onReorderValues }) {
   const [valueInput, setValueInput] = useState("");
@@ -97,7 +98,7 @@ function OptionRow({ option, onNameChange, onRemove, onAddValue, onRemoveValue, 
   );
 }
 
-function VariantImageCell({ image, label, onOpenPicker, onRemove }) {
+function VariantImageCell({ image, label, alt, onOpenPicker, onRemove }) {
   const missing = isMissingUpload(image);
 
   return (
@@ -116,7 +117,7 @@ function VariantImageCell({ image, label, onOpenPicker, onRemove }) {
           // eslint-disable-next-line @next/next/no-img-element -- blob: preview or uploaded /uploads URL
           <img
             src={image.url}
-            alt={image.name || label}
+            alt={alt || image.name || label}
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.style.opacity = 0.15;
@@ -141,6 +142,7 @@ function VariantImageCell({ image, label, onOpenPicker, onRemove }) {
 }
 
 export default function VariantsSection({
+  title = "",
   options,
   variants,
   variantErrors,
@@ -317,6 +319,7 @@ export default function VariantsSection({
                           <VariantImageCell
                             image={v.image}
                             label={label}
+                            alt={title?.trim() ? productImageAlt({ title, metal: metalFromOptions(v.options) || label }) : ""}
                             onOpenPicker={() => setPickerIndex(i)}
                             onRemove={() => onVariantImageRemove(i)}
                           />

@@ -6,6 +6,7 @@ import WishlistHeart from "./wishlist/WishlistHeart";
 import { useCart } from "./cart/CartProvider";
 import useImageLoaded from "./useImageLoaded";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
+import { productImageAlt } from "@/lib/shared/imageAlt";
 
 // Round white button in the image's bottom-right corner. Hidden until the card is
 // hovered or something inside it has keyboard focus; touch screens have no hover,
@@ -70,7 +71,10 @@ export default function ProductCard({ product, delay = 0 }) {
             {/* Hover image */}
             <div className={`${LAYER} bg-[#FAFAFA] opacity-0 group-hover:opacity-100 scale-110 group-hover:scale-100`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={product.hoverImage || product.image} alt="" className="object-contain mix-blend-multiply w-[90%] h-[90%]" />
+              <img
+                src={product.hoverImage || product.image}
+                alt={product.hoverImage && product.hoverImage !== product.image ? productImageAlt({ title: product.title, index: 1 }) : ""}
+                className="object-contain mix-blend-multiply w-[90%] h-[90%]" />
             </div>
             {/* Base image */}
             <div className={`${LAYER} ${loaded ? "bg-[#FAFAFA]" : "shimmer"} group-hover:opacity-0 group-hover:scale-95`}>
@@ -78,7 +82,7 @@ export default function ProductCard({ product, delay = 0 }) {
               <img
                 {...imageProps}
                 src={product.image}
-                alt={product.title}
+                alt={productImageAlt({ title: product.title, index: 0 })}
                 className={`object-contain mix-blend-multiply w-[90%] h-[90%] transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
               />
             </div>

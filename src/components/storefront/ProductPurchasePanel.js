@@ -16,6 +16,7 @@ import ProductSection from "./ProductSection";
 import EngravingSection from "./engraving/EngravingSection";
 import { emptyEngravingValue, readEngravingValue } from "./engraving/engravingHelpers";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
+import { metalFromOptions } from "@/lib/shared/imageAlt";
 
 const MINI_ACTION = "flex items-center gap-1.5 hover:text-[#d4920a] transition-colors";
 
@@ -53,9 +54,10 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
   const variantId = variant?.id ?? null;
   const variantImage = variant?.imageUrl ?? null;
   const variantGallery = variant?.gallery;
+  const variantMetal = metalFromOptions(variant?.options);
   useEffect(() => {
-    setVariant({ id: variantId, imageUrl: variantImage, gallery: variantGallery });
-  }, [variantId, variantImage, variantGallery, setVariant]);
+    setVariant({ id: variantId, imageUrl: variantImage, gallery: variantGallery, metal: variantMetal });
+  }, [variantId, variantImage, variantGallery, variantMetal, setVariant]);
 
   const price = variant ? variant.price : product.price;
   const compareAtPrice = variant ? variant.compareAtPrice : product.compareAtPrice;

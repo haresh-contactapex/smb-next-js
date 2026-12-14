@@ -31,6 +31,7 @@ import { useToast } from "@/components/ui/useToast";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES, classifyMediaFile, uploadPendingFiles } from "./mediaUpload";
 import { findProductProblem } from "./validation";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
+import { defaultMetalFromOptionList } from "@/lib/shared/imageAlt";
 
 const ENTER_SUBMIT_INPUT_TYPES = ["text", "search", "email", "tel", "url", "number", "password"];
 
@@ -433,6 +434,8 @@ export default function AddProductForm({ productId }) {
           />
 
           <MediaSection
+            title={product.title}
+            metal={defaultMetalFromOptionList(product.options)}
             media={product.media}
             mediaError={mediaError}
             sectionRef={mediaSectionRef}
@@ -470,6 +473,7 @@ export default function AddProductForm({ productId }) {
           />
 
           <VariantsSection
+            title={product.title}
             options={product.options}
             variants={product.variants}
             variantErrors={variantErrors}

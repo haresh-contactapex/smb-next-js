@@ -4,10 +4,11 @@ import { useState } from "react";
 import Icon from "@/components/admin-panel/Icon";
 import MediaSelectModal from "@/components/media/MediaSelectModal";
 import { isMissingUpload } from "./helpers";
+import { productImageAlt } from "@/lib/shared/imageAlt";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/*,.glb,.usdz";
 
-export default function MediaSection({ media, mediaError, sectionRef, onAddFiles, onAddLibraryItems, onRemoveMedia, onReorderMedia }) {
+export default function MediaSection({ title = "", metal = "", media, mediaError, sectionRef, onAddFiles, onAddLibraryItems, onRemoveMedia, onReorderMedia }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   // Tile being dragged to a new position, and the tile it is currently hovering over.
@@ -140,7 +141,7 @@ export default function MediaSection({ media, mediaError, sectionRef, onAddFiles
               // eslint-disable-next-line @next/next/no-img-element -- blob: previews and uploaded /uploads URLs, not optimizable by next/image
               <img
                 src={m.url}
-                alt={m.name || ""}
+                alt={title.trim() ? productImageAlt({ title, metal, index: i }) : m.name || ""}
                 draggable={false}
                 className="w-full h-full object-cover"
                 onError={(e) => {
