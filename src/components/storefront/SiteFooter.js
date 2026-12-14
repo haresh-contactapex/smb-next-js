@@ -125,7 +125,7 @@ export function SiteFooterView({ columns, texts, socialLinks = STORE_SOCIAL_LINK
               />
             </Link>
             <nav aria-label="Footer" className="mt-8 sm:mt-10 grid gap-8 text-xs sm:text-[13px] md:grid-cols-2 lg:grid-cols-[1fr_1.5fr_1.5fr] lg:gap-10">
-              <FooterGroup label="Wedding Band Collection">
+              <FooterGroup label="Collections">
                 {STORE_NAV_LINKS.map((link) => (
                   <FooterLink key={link.href} href={link.href}>{link.label}</FooterLink>
                 ))}
