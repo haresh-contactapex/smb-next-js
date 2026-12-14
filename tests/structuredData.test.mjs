@@ -59,3 +59,18 @@ test("collection, breadcrumb and serialization", () => {
   assert.ok(!serializeJsonLd({ a: "</script>" }).includes("<"));
   assert.ok(plainText("x ".repeat(400)).length <= 300);
 });
+
+test("organization uses settings when present and the brand fallbacks otherwise", async () => {
+  const { siteSchema } = await import("@/lib/shared/structuredData");
+  const org = (c) => siteSchema(c, {})["@graph"][0];
+  const fallback = org(ctx);
+  assert.equal(fallback.foundingDate, "2001");
+  assert.equal(fallback.parentOrganization.name, "MyBridalRing.com");
+  assert.equal(fallback.contactPoint.telephone, "+1-213-290-9999");
+  assert.equal(fallback.sameAs.length, 4);
+  assert.equal(fallback.logo, "https://www.shopweddingband.com/uploads/2026/11/181cf6b6-d81b-48e6-af02-6f6b281cef55.png");
+  const set = org({ ...ctx, sameAs: ["https://x.com/a"], contact: { email: "e@x.com", phone: "" }, logoUrl: "/l.png" });
+  assert.deepEqual(set.sameAs, ["https://x.com/a"]);
+  assert.equal(set.contactPoint.email, "e@x.com");
+  assert.equal(set.logo, "https://www.shopweddingband.com/l.png");
+});

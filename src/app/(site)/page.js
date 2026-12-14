@@ -13,9 +13,9 @@ import { siteSchema } from "@/lib/shared/structuredData";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Custom Wedding Bands for Men and Women | shopmyband.com",
+  title: { absolute: "Shop Wedding Band - Wedding Bands in Diamond, Gold and Platinum" },
   description:
-    "Classic diamond wedding bands, men's wedding bands, eternity bands and more. Custom wedding bands for men and women from Shop Wedding Band.",
+    "Shop Wedding Band offers wedding bands, anniversary rings and eternity bands for men and women in diamond, gold, platinum and titanium. Find your perfect ring today.",
 };
 
 const DISPLAY = { fontFamily: "var(--font-display), serif" };
@@ -55,7 +55,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {schemaCtx && <JsonLd data={siteSchema(schemaCtx, { description: metadata.description, contact: schemaCtx.contact })} />}
+      {schemaCtx && <JsonLd data={siteSchema(schemaCtx, { description: metadata.description })} />}
       {/* Hero: text on the left; on large screens the photos fill the right 40% edge to edge. */}
       <section className="relative overflow-hidden fade-in-up lg:h-[clamp(420px,49.5vw,760px)]">
         <div className="px-4 sm:px-8 pt-10 pb-8 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[56%] lg:items-center lg:pl-[7.4vw] lg:pr-[3vw] lg:py-0">
@@ -123,7 +123,7 @@ export default async function HomePage() {
                 className={`group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#f3f1ee] transition-transform duration-500 ease-out hover:z-10 hover:scale-[1.08] focus-visible:z-10 focus-visible:scale-[1.08]`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.src} alt="" className="h-full w-full object-cover" />
+                <img src={item.src} alt={item.label} className="h-full w-full object-cover" />
                 {/* Hidden until hovered or focused; touch screens have no hover, so it is always shown there. */}
                 <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/25 to-black/10 p-5 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                   <span className="text-[26px] uppercase leading-tight" style={DISPLAY}>{item.label}</span>
@@ -202,9 +202,9 @@ export default async function HomePage() {
             ))}
           </ul>
           <div className="mt-12 text-center">
-            <h2 className="text-[26px] sm:text-[34px] font-normal text-[#333333]" style={DISPLAY}>
+            <h3 className="text-[26px] sm:text-[34px] font-normal text-[#333333]" style={DISPLAY}>
               {content.newsletterHeading}
-            </h2>
+            </h3>
             <HomeNewsletter />
           </div>
         </div>

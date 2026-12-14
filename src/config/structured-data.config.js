@@ -11,6 +11,24 @@ export const STRUCTURED_DATA_POLICY = {
     method: "https://schema.org/ReturnByMail",
     fees: "https://schema.org/FreeReturn",
   },
+  // Organization facts with no settings field. The logo, social links and contact details come from
+  // Settings; the values under `fallback` are used only while those settings are empty.
+  organization: {
+    alternateName: "ShopMyBand",
+    foundingDate: "2001",
+    parentOrganization: { name: "MyBridalRing.com", url: "https://www.mybridalring.com" },
+    fallback: {
+      logoUrl: "/uploads/2026/11/181cf6b6-d81b-48e6-af02-6f6b281cef55.png",
+      sameAs: [
+        "https://www.facebook.com/shopmyband/",
+        "https://x.com/ShopMyBand",
+        "https://www.instagram.com/shopmyband/",
+        "https://www.pinterest.com/shopmyband/",
+      ],
+      phone: "+1-213-290-9999",
+      email: "info@shopweddingband.com",
+    },
+  },
   // priceValidUntil is rolling: today plus this many days.
   priceValidDays: 365,
 };

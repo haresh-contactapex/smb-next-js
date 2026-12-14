@@ -175,7 +175,11 @@ export function webPageSchema(page, ctx) {
 }
 
 /** Organization + WebSite for the home page, in one @graph. `ids` are referenced by every other page. */
-export function siteSchema(ctx, { description, contact } = {}) {
+export function siteSchema(ctx, { description } = {}) {
+  const org = ctx.policy.organization;
+  const sameAs = ctx.sameAs?.length ? ctx.sameAs : org.fallback.sameAs;
+  const email = ctx.contact?.email || org.fallback.email;
+  const phone = ctx.contact?.phone || org.fallback.phone;
   return prune({
     "@context": SCHEMA,
     "@graph": [
@@ -184,11 +188,12 @@ export function siteSchema(ctx, { description, contact } = {}) {
         "@id": `${ctx.origin}/#organization`,
         name: ctx.storeName,
         url: ctx.origin,
-        logo: absoluteUrl(ctx.origin, ctx.logoUrl),
-        contactPoint: contact?.email || contact?.phone
-          ? { "@type": "ContactPoint", contactType: "customer service", email: contact.email, telephone: contact.phone }
-          : undefined,
-        sameAs: ctx.sameAs,
+        alternateName: org.alternateName,
+        logo: absoluteUrl(ctx.origin, ctx.logoUrl || org.fallback.logoUrl),
+        foundingDate: org.foundingDate,
+        parentOrganization: { "@type": "Organization", ...org.parentOrganization },
+        sameAs,
+        contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: phone, email },
       },
       {
         "@type": "WebSite",
