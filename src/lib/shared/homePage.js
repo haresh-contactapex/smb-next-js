@@ -51,7 +51,7 @@ export const DEFAULT_HOME_PAGE = {
     {
       label: "Classic Bands",
       href: "/collections/classic-bands",
-      src: "/storefront/classic-bands/womens-classic-wedding-bands.jpg",
+      src: "/storefront/anniversary-bands/hero.jpg",
       text: "Timeless plain and comfort-fit bands in polished, matte and brushed finishes.",
     },
     {
@@ -63,7 +63,7 @@ export const DEFAULT_HOME_PAGE = {
     {
       label: "Anniversary Bands",
       href: "/collections/anniversary-bands",
-      src: "/storefront/anniversary-bands/hero.jpg",
+      src: "/storefront/classic-bands/womens-classic-wedding-bands.jpg",
       text: "Celebrate every milestone with diamond anniversary bands made to be worn for a lifetime.",
     },
   ],
