@@ -34,11 +34,11 @@
   },
   {
     "slug": "product-warranty",
-    "title": "Product Warranty",
+    "title": "Lifetime Manufacturer Warranty",
     "folder": "customer-service",
     "group": "customer-service",
     "position": 50,
-    "footerLabel": null,
+    "footerLabel": "Product Warranty",
     "content": "product-warranty.html",
     "seoTitle": "Wedding Band Warranty: Coverage, Claims & Policy Details",
     "seoDescription": "Does your wedding ring come with a warranty? Find out what's covered, what isn't and how to make a claim so your diamond wedding band stays protected after purchase."
@@ -155,7 +155,7 @@
   },
   {
     "slug": "contact",
-    "title": "Contact",
+    "title": "Contact US",
     "folder": "customer-service",
     "group": "customer-service",
     "footerLabel": "Contact Us",
@@ -166,7 +166,7 @@
   },
   {
     "slug": "los-angeles",
-    "title": "Los Angeles",
+    "title": "Los Angeles Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -177,7 +177,7 @@
   },
   {
     "slug": "new-york",
-    "title": "New York",
+    "title": "New York Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -188,7 +188,7 @@
   },
   {
     "slug": "atlanta",
-    "title": "Atlanta",
+    "title": "Atlanta Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -199,7 +199,7 @@
   },
   {
     "slug": "chicago",
-    "title": "Chicago",
+    "title": "Chicago Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -210,7 +210,7 @@
   },
   {
     "slug": "texas",
-    "title": "Texas",
+    "title": "Texas Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -221,7 +221,7 @@
   },
   {
     "slug": "seattle",
-    "title": "Seattle",
+    "title": "Seattle Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -232,7 +232,7 @@
   },
   {
     "slug": "san-francisco",
-    "title": "San Francisco",
+    "title": "San Francisco Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -243,7 +243,7 @@
   },
   {
     "slug": "denver",
-    "title": "Denver",
+    "title": "Denver Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -254,7 +254,7 @@
   },
   {
     "slug": "austin",
-    "title": "Austin",
+    "title": "Austin Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -265,7 +265,7 @@
   },
   {
     "slug": "arizona",
-    "title": "Arizona",
+    "title": "Arizona Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
@@ -276,7 +276,7 @@
   },
   {
     "slug": "portland",
-    "title": "Portland",
+    "title": "Portland Wedding Bands",
     "folder": "cities",
     "group": null,
     "footerLabel": null,
