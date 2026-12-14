@@ -1,4 +1,7 @@
 import ProductListing from "@/components/storefront/ProductListing";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { breadcrumbSchema, collectionSchema } from "@/lib/shared/structuredData";
 import { STOREFRONT_PAGE_SIZE, listStorefrontFilterOptions, listStorefrontProductsPage } from "@/lib/products";
 
 // Reads live catalog data, so never prerender it at build time.
@@ -26,8 +29,27 @@ async function loadProducts() {
 export default async function WomenWeddingBandsPage() {
   const { products, total, filterOptions, failed } = await loadProducts();
 
+  const schemaCtx = await loadSchemaContext().catch(() => null);
+  const path = "/women-wedding-bands";
+  const schema = schemaCtx
+    ? [
+        collectionSchema(
+          {
+            name: "Women Wedding Bands",
+            description: "Explore a stunning collection of women's wedding bands at Shop Wedding Band.",
+            imageUrl: "/storefront/wwb_top_banner.jpg",
+          },
+          products,
+          schemaCtx,
+          { path },
+        ),
+        breadcrumbSchema([{ label: "Home", href: "/" }, { label: "Women Wedding Bands" }], schemaCtx, path),
+      ]
+    : [];
+
   return (
     <>
+      <JsonLd data={schema} />
       {/* Hero banner. Rounded top corners (matching the header's own curve into the
           announcement bar) read as the page's white background curving down into
           the photo, since nothing else overlaps the header/banner seam. */}

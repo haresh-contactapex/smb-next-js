@@ -135,8 +135,8 @@ export function productSchema(product, ctx, { reviews, now = new Date() } = {}) 
 }
 
 /** CollectionPage with an ItemList of the products shown (each: { title, handle }). */
-export function collectionSchema(category, products, ctx) {
-  const url = `${ctx.origin}/collections/${category.slug}`;
+export function collectionSchema(category, products, ctx, { path } = {}) {
+  const url = `${ctx.origin}${path || `/collections/${category.slug}`}`;
   return prune({
     "@context": SCHEMA,
     "@type": "CollectionPage",
