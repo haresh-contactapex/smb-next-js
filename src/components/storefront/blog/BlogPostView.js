@@ -30,22 +30,8 @@ export default function BlogPostView({ post, origin = "", utilityCss = "" }) {
 
   if (isPending) return <BlogPostSkeleton />;
 
-  // Search engines read this to show the post as an article. `<` is escaped so the body can never close the script tag.
-  const structuredData = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.seoDescription || post.excerpt || undefined,
-    datePublished: post.publishedOn || undefined,
-    dateModified: post.updatedAt || undefined,
-    author: post.author ? { "@type": "Person", name: post.author } : undefined,
-    image: post.featuredImageUrl ? absolute(post.featuredImageUrl) : undefined,
-    mainEntityOfPage: origin ? `${origin}${path}` : undefined,
-  }).replace(/</g, "\\u003c");
-
   return (
     <div className="w-full bg-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       {/* CSS for the Tailwind classes typed into the post body (see src/lib/utilityCss.js). */}
       {utilityCss && <style dangerouslySetInnerHTML={{ __html: utilityCss }} />}
 

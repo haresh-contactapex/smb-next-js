@@ -74,3 +74,18 @@ test("organization uses settings when present and the brand fallbacks otherwise"
   assert.equal(set.contactPoint.email, "e@x.com");
   assert.equal(set.logo, "https://www.shopweddingband.com/l.png");
 });
+
+test("blog post and listing schema", async () => {
+  const { blogPostingSchema, blogListingSchema } = await import("@/lib/shared/structuredData");
+  const post = { slug: "p", title: "T", categorySlug: "c", category: "Cat", excerpt: "E", author: "", tags: ["a", "b"], publishedOn: "2026-01-02", updatedAt: "2026-02-03T00:00:00.000Z", featuredImageUrl: "/u/i.jpg" };
+  const s = blogPostingSchema(post, ctx);
+  assert.equal(s.url, "https://www.shopweddingband.com/blogs/c/p");
+  assert.equal(s.description, "E");
+  assert.equal(s.keywords, "a, b");
+  assert.deepEqual(s.image, ["https://www.shopweddingband.com/u/i.jpg"]);
+  assert.equal(s.author.name, "Shop Wedding Band");
+  assert.equal(s.articleSection, "Cat");
+  const l = blogListingSchema({ type: "Blog", name: "Blog", path: "/blog", posts: [post] }, ctx);
+  assert.equal(l["@type"], "Blog");
+  assert.equal(l.mainEntity.itemListElement[0].url, s.url);
+});

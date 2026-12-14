@@ -6,6 +6,10 @@ import BlogPostView from "@/components/storefront/blog/BlogPostView";
 import { BLOG_BODY_ID, blogPostPath } from "@/lib/blogRules";
 import { getSiteOrigin } from "@/lib/siteUrl";
 import { utilityCssFor } from "@/lib/utilityCss";
+import JsonLd from "@/components/storefront/JsonLd";
+import { loadSchemaContext } from "@/lib/structuredData";
+import { breadcrumbSchema, blogPostingSchema } from "@/lib/shared/structuredData";
+import { BLOG_INDEX_PATH, blogCategoryPath } from "@/lib/blogRules";
 
 // A blog post written in the admin panel under Blog (/blogs/<category>/<handle>, the
 // address the old store used). A draft, scheduled or unknown post is a 404; a post that
@@ -47,5 +51,31 @@ export default async function BlogPostPage({ params }) {
   if (!post) notFound();
   if (post.categorySlug !== category) permanentRedirect(blogPostPath(post.categorySlug, post.slug));
 
-  return <BlogPostView post={post} origin={await getSiteOrigin()} utilityCss={await utilityCssFor(post.contentHtml, `#${BLOG_BODY_ID}`)} />;
+  const [origin, utilityCss, schemaCtx] = await Promise.all([
+    getSiteOrigin(),
+    utilityCssFor(post.contentHtml, `#${BLOG_BODY_ID}`),
+    loadSchemaContext().catch(() => null),
+  ]);
+  const schema = schemaCtx
+    ? [
+        blogPostingSchema(post, schemaCtx),
+        breadcrumbSchema(
+          [
+            { label: "Home", href: "/" },
+            { label: "Blog", href: BLOG_INDEX_PATH },
+            { label: post.category || post.categorySlug, href: blogCategoryPath(post.categorySlug) },
+            { label: post.title },
+          ],
+          schemaCtx,
+          blogPostPath(post.categorySlug, post.slug),
+        ),
+      ]
+    : [];
+
+  return (
+    <>
+      <JsonLd data={schema} />
+      <BlogPostView post={post} origin={origin} utilityCss={utilityCss} />
+    </>
+  );
 }

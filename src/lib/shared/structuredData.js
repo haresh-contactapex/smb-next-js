@@ -159,6 +159,57 @@ export function collectionSchema(category, products, ctx) {
   });
 }
 
+/** BlogPosting for a published post (the shape getPublishedBlogPost returns). */
+export function blogPostingSchema(post, ctx) {
+  const url = `${ctx.origin}/blogs/${post.categorySlug}/${post.slug}`;
+  const image = absoluteUrl(ctx.origin, post.featuredImageUrl);
+  return prune({
+    "@context": SCHEMA,
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: clean(post.title).slice(0, 110),
+    description: post.seoDescription || post.excerpt || plainText(post.contentHtml, 200),
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: image ? [image] : undefined,
+    datePublished: post.publishedOn,
+    dateModified: post.updatedAt || post.publishedOn,
+    author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: ctx.storeName },
+    publisher: { "@type": "Organization", "@id": `${ctx.origin}/#organization`, name: ctx.storeName },
+    articleSection: post.category,
+    keywords: (post.tags || []).join(", "),
+    isPartOf: { "@id": `${ctx.origin}/#website` },
+  });
+}
+
+/**
+ * The blog index (type "Blog") or one category of it (type "CollectionPage"): the posts on the
+ * page as an ItemList. `posts` are the cards from listPublishedBlogPosts.
+ */
+export function blogListingSchema({ type, name, path, description, posts }, ctx) {
+  const url = `${ctx.origin}${path}`;
+  return prune({
+    "@context": SCHEMA,
+    "@type": type,
+    "@id": `${url}#${type === "Blog" ? "blog" : "collection"}`,
+    name,
+    url,
+    description,
+    isPartOf: { "@id": `${ctx.origin}/#website` },
+    publisher: { "@id": `${ctx.origin}/#organization` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: posts.length,
+      itemListElement: posts.map((post, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${ctx.origin}/blogs/${post.categorySlug}/${post.slug}`,
+        name: post.title,
+      })),
+    },
+  });
+}
+
 /** WebPage for a CMS page ({ title, slug, seoDescription, updatedAt }). */
 export function webPageSchema(page, ctx) {
   const url = `${ctx.origin}/${page.slug}`;
