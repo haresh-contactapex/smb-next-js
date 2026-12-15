@@ -1,0 +1,107 @@
+{
+  "hero": {
+    "intro": "Whether you're searching for classic diamond wedding bands, unique men's wedding bands, or gold wedding bands for women, Shop Wedding Band has you covered. Our collection includes an array of stunning eternity bands, and more. If you're looking for a touch of luxury, we also offer rose gold wedding bands.",
+    "title": "dedicated to creating custom wedding bands for men and women.",
+    "titleLead": "A Lifetime of",
+    "buttonHref": "/wedding-band",
+    "photosLeft": [
+      {
+        "alt": "Wearing wedding bands",
+        "src": "/uploads/2026/11/05fe0851-82b2-4436-93c1-b3b2aaa9f68f.jpg",
+        "position": "60% center"
+      },
+      {
+        "alt": "Hand holding stacked diamond wedding bands",
+        "src": "/uploads/2026/11/95548383-b978-401a-9fa8-a678ecd05f7a.jpg",
+        "position": "72% center"
+      },
+      {
+        "alt": "Hands wearing wedding bands",
+        "src": "/uploads/2026/11/3dd34e4b-3701-480a-a1ef-27aa3a31d92f.jpg",
+        "position": "center"
+      }
+    ],
+    "buttonLabel": "Shop Now",
+    "photosRight": [
+      {
+        "alt": "wearing matching wedding bands",
+        "src": "/uploads/2026/11/ce9b37bc-76e7-42ca-9068-16de9b4b5e57.jpg",
+        "position": "45% center"
+      },
+      {
+        "alt": "Diamond anniversary bands",
+        "src": "/uploads/2026/11/9ae6cf7e-0bb8-4ff1-989a-6e854e09067e.jpg",
+        "position": "center"
+      },
+      {
+        "alt": "Woman wearing stacked wedding bands",
+        "src": "/uploads/2026/11/6bec4c70-d6a6-4788-a3d4-6f09ef8275c0.jpg",
+        "position": "30% center"
+      }
+    ],
+    "titleAccent": "love."
+  },
+  "perks": [
+    "Free shipping to US",
+    "30-day return policy",
+    "Free lifetime cleaning & inspection"
+  ],
+  "story": {
+    "text": "Shop Wedding Band is widely regarded as one of the best online wedding band stores, and for good reason. Whether you're looking for custom wedding bands, anniversary bands for her, eternity bands for women or gold and platinum wedding bands, Shop Wedding Band has something for everyone.",
+    "since": "Since 2001",
+    "heading": "Our Story",
+    "imageAlt": "Our Story",
+    "imageSrc": "/uploads/2026/11/4118d782-506a-4893-8144-f247dbf151c3.jpg",
+    "buttonHref": "/about-us",
+    "buttonLabel": "Shop Now"
+  },
+  "assurances": [
+    {
+      "icon": "diamond",
+      "text": "A guarantee of quality and authenticity, you can trust.",
+      "title": "Certified by GIA"
+    },
+    {
+      "icon": "truck",
+      "text": "Ships across the United States at no additional cost.",
+      "title": "Free Shipping"
+    },
+    {
+      "icon": "heart",
+      "text": "Satisfaction guaranteed or your money back is our promise.",
+      "title": "30-Day Return Policy"
+    },
+    {
+      "icon": "shield",
+      "text": "Professional services to maintain the safety and brilliance of your jewelry.",
+      "title": "Free Lifetime Cleaning & Inspection"
+    }
+  ],
+  "collections": [
+    {
+      "src": "/uploads/2026/11/d6ded97f-3492-4b07-a631-99f233890676.jpg",
+      "href": "/women-wedding-bands",
+      "text": "Custom wedding bands for men and women, crafted in white, yellow and rose gold and platinum.",
+      "label": "Wedding Bands"
+    },
+    {
+      "src": "/uploads/2026/11/9ac84d13-9a8a-4e27-b5a1-fa2d2a3a2b8d.jpg",
+      "href": "/collections/classic-bands",
+      "text": "Timeless plain and comfort-fit bands in polished, matte and brushed finishes.",
+      "label": "Classic Bands"
+    },
+    {
+      "src": "/uploads/2026/11/108df244-a419-4218-9546-679d3c48e9b9.jpg",
+      "href": "/collections/eternity-bands",
+      "text": "Discover eternity bands featuring diamonds or gemstones that encircle the entire ring, creating a timeless symbol of everlasting love.",
+      "label": "Eternity Bands"
+    },
+    {
+      "src": "/uploads/2026/11/02d5976f-ae6c-4db3-adeb-cdd82edd127e.jpg",
+      "href": "/collections/anniversary-bands",
+      "text": "Celebrate every milestone with diamond anniversary bands made to be worn for a lifetime.",
+      "label": "Anniversary Bands"
+    }
+  ],
+  "newsletterHeading": "Stay in the Loop for discounts and offers"
+}
