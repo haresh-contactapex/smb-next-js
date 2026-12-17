@@ -8,7 +8,7 @@ import { STOREFRONT_PAGE_SIZE, listStorefrontFilterOptions, listStorefrontProduc
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Women Wedding Bands | shopmyband.com",
+  title: "All Products | shopmyband.com",
 };
 
 // The first page of ACTIVE products from the admin catalog; the listing loads
@@ -35,7 +35,7 @@ export default async function WomenWeddingBandsPage() {
     ? [
         collectionSchema(
           {
-            name: "Women Wedding Bands",
+            name: "All Products",
             description: "Explore a stunning collection of women's wedding bands at Shop Wedding Band.",
             imageUrl: "/storefront/wwb_top_banner.jpg",
           },
@@ -43,7 +43,7 @@ export default async function WomenWeddingBandsPage() {
           schemaCtx,
           { path },
         ),
-        breadcrumbSchema([{ label: "Home", href: "/" }, { label: "Women Wedding Bands" }], schemaCtx, path),
+        breadcrumbSchema([{ label: "Home", href: "/" }, { label: "All Products" }], schemaCtx, path),
       ]
     : [];
 
@@ -72,7 +72,7 @@ export default async function WomenWeddingBandsPage() {
               className="text-[36px] sm:text-[46px] font-normal text-[#333333] mb-4 tracking-normal leading-tight"
               style={{ fontFamily: "var(--font-display), serif" }}
             >
-              Women Wedding Bands
+              All Products
             </h1>
             <p className="leading-relaxed mb-4 text-sm sm:text-[16px]">
               Explore a stunning collection of women&apos;s wedding bands at Shop Wedding Band.

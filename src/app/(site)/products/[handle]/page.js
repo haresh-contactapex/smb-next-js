@@ -138,7 +138,7 @@ export default async function ProductPage({ params, searchParams }) {
     { label: "Home", href: "/" },
     ...(product.categoryTrail.length
       ? product.categoryTrail.map((category) => ({ label: category.name, href: `/collections/${category.slug}` }))
-      : [{ label: "Women's Wedding Bands", href: "/all-products" }]),
+      : [{ label: "All Products", href: "/all-products" }]),
     { label: title },
   ];
   const recentlyViewedEntry = {
