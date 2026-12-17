@@ -126,14 +126,14 @@ export default async function HomePage() {
                 <img src={item.src} alt={item.label} className="h-full w-full object-cover" />
                 {/* The label and text are always shown; hovering or focusing the tile enlarges it (width and height). */}
                 <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/25 to-black/10 p-5 text-white">
-                  {/* Fixed-height title (two lines) and text (five lines) areas, so every tile's title starts at the same height. */}
+                  {/* Fixed-height title (two lines) and text (four lines, five on narrower screens) areas, so every tile's title starts at the same height. */}
                   <span className="block min-h-[2.5em] text-[26px] uppercase leading-tight" style={DISPLAY}>
                     {/* Two lines on every tile: the first word, then the rest ("Classic" / "Bands"), whatever the tile width. */}
                     {item.label.split(/ (.+)/).filter(Boolean).map((line, i) => (
                       <span key={i} className="block">{line}</span>
                     ))}
                   </span>
-                  <span className="mt-2 block min-h-[8.125em] text-xs leading-relaxed">{item.text}</span>
+                  <span className="mt-2 block min-h-[8.125em] xl:min-h-[6.5em] text-xs leading-relaxed">{item.text}</span>
                 </span>
               </Link>
             </li>
