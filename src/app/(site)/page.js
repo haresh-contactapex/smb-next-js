@@ -120,12 +120,12 @@ export default async function HomePage() {
             <li key={index} className="w-[72%] shrink-0 snap-start sm:w-[34%] lg:w-[22%]">
               <Link
                 href={item.href}
-                className={`group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#f3f1ee] transition-transform duration-500 ease-out hover:z-10 hover:scale-[1.08] focus-visible:z-10 focus-visible:scale-[1.08]`}
+                className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-[#f3f1ee]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.src} alt={item.label} className="h-full w-full object-cover" />
-                {/* Hidden until hovered or focused; touch screens have no hover, so it is always shown there. */}
-                <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/25 to-black/10 p-5 text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+                <img src={item.src} alt={item.label} className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 group-focus-visible:scale-110" />
+                {/* The label and text are always shown; hovering or focusing the tile zooms the photo. */}
+                <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/25 to-black/10 p-5 text-white">
                   <span className="text-[26px] uppercase leading-tight" style={DISPLAY}>{item.label}</span>
                   <span className="mt-2 text-xs leading-relaxed">{item.text}</span>
                 </span>
