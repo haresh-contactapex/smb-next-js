@@ -33,7 +33,8 @@ test("the home page content is brought up to date", () => {
   assert.equal(content.collections[0].href, "/all-products");
   assert.equal(content.collections[1].src, COLLECTION_IMAGE_PAIRS[0].anniversary);
   assert.equal(content.collections[3].src, COLLECTION_IMAGE_PAIRS[0].classic);
-  assert.equal(notes.length, 4);
+  assert.equal(content.collections[1].label, "Classic Wedding Bands");
+  assert.equal(notes.length, 5);
 });
 
 test("running the home page update again changes nothing (the photos are not swapped back)", () => {

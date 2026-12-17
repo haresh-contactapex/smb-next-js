@@ -49,7 +49,7 @@ export const DEFAULT_HOME_PAGE = {
       text: "Custom wedding bands for men and women, crafted in white, yellow and rose gold and platinum.",
     },
     {
-      label: "Classic Bands",
+      label: "Classic Wedding Bands",
       href: "/collections/classic-bands",
       src: "/storefront/anniversary-bands/hero.jpg",
       text: "Timeless plain and comfort-fit bands in polished, matte and brushed finishes.",

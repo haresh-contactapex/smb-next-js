@@ -5,7 +5,8 @@
 //   1. Renames the Wedding Bands landing page /wedding-band -> /wedding-bands. A page already at
 //      /wedding-bands (the old layout) is kept as a draft at /wedding-bands-old; footer text follows.
 //   2. Home page content (home_page): Our Story button -> /about-us, hero button -> /wedding-bands, the
-//      Wedding Bands tile -> /all-products, Classic and Anniversary collection photos swapped.
+//      Wedding Bands tile -> /all-products, Classic and Anniversary collection photos swapped, the Classic
+//      Bands tile renamed "Classic Wedding Bands".
 //   3. Puts src/cms-html/<slug>.html into the pages whose design changed: Wedding Bands, Anniversary Bands,
 //      Classic Bands and the 11 city pages (like scripts/apply-cms-html.mjs: sanitised, previous version
 //      saved to Version history).

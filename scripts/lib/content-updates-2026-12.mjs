@@ -64,7 +64,7 @@ export function updateHomeContent(input) {
     }
   }
 
-  const classic = tiles.find((tile) => tile.label === "Classic Bands");
+  const classic = tiles.find((tile) => tile.label === "Classic Bands" || tile.label === "Classic Wedding Bands");
   const anniversary = tiles.find((tile) => tile.label === "Anniversary Bands");
   if (classic && anniversary) {
     const before = COLLECTION_IMAGE_PAIRS.find((pair) => classic.src === pair.classic && anniversary.src === pair.anniversary);
@@ -75,6 +75,11 @@ export function updateHomeContent(input) {
     } else if (!after) {
       notes.push("collection photos left alone: their paths are not the ones that were swapped (swap them in the admin if needed)");
     }
+  }
+
+  if (classic && classic.label === "Classic Bands") {
+    classic.label = "Classic Wedding Bands";
+    notes.push('collections "Classic Bands" renamed to "Classic Wedding Bands"');
   }
 
   return { content, notes };
