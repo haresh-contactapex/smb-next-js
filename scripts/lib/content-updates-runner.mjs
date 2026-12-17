@@ -14,7 +14,7 @@ const CITIES = ["arizona", "atlanta", "austin", "chicago", "denver", "los-angele
 const HTML_PAGES = [
   { slug: "wedding-bands", file: "wedding-bands.html", needsLandingMarker: true },
   { slug: "anniversary-bands", file: "anniversary-bands.html" },
-  { slug: "classic-bands", file: "classic-bands.html" },
+  { slug: "classic-wedding-bands", file: "classic-wedding-bands.html" },
   ...CITIES.map((slug) => ({ slug, file: `${slug}.html` })),
 ];
 
@@ -92,6 +92,31 @@ export async function runContentUpdates(client, { apply = false, log = console.l
         note("footer text path /wedding-band -> /wedding-bands");
       } else if (footer && clash) {
         note("SKIPPED footer text: both /wedding-band and /wedding-bands have footer text; merge by hand");
+      }
+    }
+
+    // 1b. Rename the Classic Bands page /classic-bands -> /classic-wedding-bands (the 301 is in redirects.config.js).
+    log("1b. Classic Bands page slug");
+    if (hasCms) {
+      const classic = await one("SELECT id FROM cms_pages WHERE slug = 'classic-bands'");
+      const classicTaken = await one("SELECT id FROM cms_pages WHERE slug = 'classic-wedding-bands'");
+      if (!classic) {
+        note("no page at /classic-bands: nothing to rename (already done?)");
+      } else if (classicTaken) {
+        note("SKIPPED: /classic-wedding-bands already exists; resolve by hand in the admin");
+      } else {
+        await q("UPDATE cms_pages SET slug = 'classic-wedding-bands', updated_at = now() WHERE id = $1", [classic.id]);
+        note("/classic-bands renamed to /classic-wedding-bands");
+      }
+    }
+    if (hasFooter) {
+      const footer = await one("SELECT path FROM footer_texts WHERE path = '/classic-bands'");
+      const clash = await one("SELECT path FROM footer_texts WHERE path = '/classic-wedding-bands'");
+      if (footer && !clash) {
+        await q("UPDATE footer_texts SET path = '/classic-wedding-bands' WHERE path = '/classic-bands'");
+        note("footer text path /classic-bands -> /classic-wedding-bands");
+      } else if (footer && clash) {
+        note("SKIPPED footer text: both /classic-bands and /classic-wedding-bands have footer text; merge by hand");
       }
     }
 

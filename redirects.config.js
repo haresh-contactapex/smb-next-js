@@ -52,6 +52,8 @@ function buildRedirects() {
   rules.push({ source: "/collections/frontpage", destination: "/", statusCode: 301 });
   // The Wedding Bands landing page moved from /wedding-band to /wedding-bands.
   rules.push({ source: "/wedding-band", destination: "/wedding-bands", statusCode: 301 });
+  // The Classic Bands landing page moved from /classic-bands to /classic-wedding-bands.
+  rules.push({ source: "/classic-bands", destination: "/classic-wedding-bands", statusCode: 301 });
   // The all-products listing used to live at /women-wedding-bands.
   rules.push({ source: "/women-wedding-bands", destination: "/all-products", statusCode: 301 });
 

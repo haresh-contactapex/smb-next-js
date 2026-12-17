@@ -30,7 +30,7 @@ ALTER TABLE footer_texts DROP CONSTRAINT IF EXISTS footer_texts_content_or_hidde
 ALTER TABLE footer_texts ADD CONSTRAINT footer_texts_content_or_hidden CHECK (hidden OR length(btrim(content)) > 0);
 
 COMMENT ON TABLE footer_texts IS 'Backs CMS, Footer Text in the admin panel. The storefront footer shows the row whose path matches the page, else the * row.';
-COMMENT ON COLUMN footer_texts.path IS 'Storefront page address such as /classic-bands or /collections/eternity-bands (lowercase, no trailing slash). The single value * is the text for every page without its own row.';
+COMMENT ON COLUMN footer_texts.path IS 'Storefront page address such as /classic-wedding-bands or /collections/eternity-bands (lowercase, no trailing slash). The single value * is the text for every page without its own row.';
 COMMENT ON COLUMN footer_texts.content IS 'Plain text. A blank line starts a new paragraph. Never treated as HTML. May be empty only when hidden.';
 COMMENT ON COLUMN footer_texts.hidden IS 'When true the page (or every page without its own row, for the * row) shows no footer text. The text is kept so it can be shown again.';
 

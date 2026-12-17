@@ -14,7 +14,7 @@ export const FOOTER_TEXT_PATH_MAX = 200;
 export const FOOTER_TEXT_ENTRIES_MAX = 100;
 
 const PATH_PATTERN = /^\/([a-z0-9_-]+(\/[a-z0-9_-]+)*)?$/;
-export const PATH_HINT = "Enter a page address like /classic-bands or /collections/eternity-bands. Use / for the home page.";
+export const PATH_HINT = "Enter a page address like /classic-wedding-bands or /collections/eternity-bands. Use / for the home page.";
 
 // "https://shopmyband.com/Classic-Bands/?x=1#top" -> "/classic-bands". Returns the
 // address as typed (lowercased) when it isn't a valid page address, so the form can
@@ -96,7 +96,7 @@ export const DEFAULT_FOOTER_TEXTS = [
       "Celebrate your enduring love with our stunning wedding anniversary bands. Offer her an elegant and unique diamond anniversary band to symbolize your treasured years together. Whether it's a shimmering white gold anniversary band, a romantic rose gold band, a classic yellow gold band, or a timeless platinum anniversary band, each piece is a poignant reminder of your shared journey. These exquisite bands offer a captivating blend of style and sentiment that truly represent the everlasting bond between two souls.",
   },
   {
-    path: "/classic-bands",
+    path: "/classic-wedding-bands",
     content:
       "When it comes to classic bands, there is something timeless about their elegance. Classic wedding bands have long been a symbol of love and commitment between couples. For grooms, classic mens wedding bands perfectly balance style and simplicity, while a gold wedding band adds a touch of sophistication. Many grooms prefer a band that complements their style. Brides can choose from various classic women’s wedding bands in a plethora of designs to match any personality.",
   },
