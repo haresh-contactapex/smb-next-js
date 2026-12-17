@@ -77,7 +77,7 @@ export default function MobileMenu({ customer }) {
       >
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
-          <img src={logoUrl || "/storefront/logo.png"} alt={storeName || "shopmyband.com"} className="h-5 object-contain" />
+          <img src={logoUrl || "/storefront/logo.png"} alt={storeName || "shopweddingband.com"} className="h-5 object-contain" />
           <button
             type="button"
             onClick={() => setOpen(false)}

@@ -124,7 +124,7 @@ export default function AdminForgotPasswordForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@shopmyband.com"
+              placeholder="you@shopweddingband.com"
               aria-label="Email address"
               autoComplete="email"
               className={`field-input pl-10${

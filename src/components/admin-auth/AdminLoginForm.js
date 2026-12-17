@@ -146,7 +146,7 @@ export default function AdminLoginForm() {
               type="email"
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
-              placeholder="you@shopmyband.com"
+              placeholder="you@shopweddingband.com"
               aria-label="Email address"
               autoComplete="email"
               // A password-manager browser extension can tag this field (e.g.

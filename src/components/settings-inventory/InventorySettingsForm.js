@@ -92,7 +92,7 @@ export default function InventorySettingsForm() {
               type="email"
               value={settings.restockAlertEmail}
               onChange={(value) => setField("restockAlertEmail", value)}
-              placeholder="inventory@shopmyband.com"
+              placeholder="inventory@shopweddingband.com"
             />
           </SectionCard>
         </div>

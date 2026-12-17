@@ -7,7 +7,7 @@ import Recaptcha from "@/components/auth/Recaptcha";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
 import { CONTACT_FIELDS, CONTACT_LIMITS, CONTACT_THANKS_STORAGE_KEY, EMPTY_CONTACT, formatUsPhone, normalizeContact, validateContact } from "./helpers";
 
-const DEFAULT_FALLBACK_EMAIL = "info@shopmyband.com";
+const DEFAULT_FALLBACK_EMAIL = "info@shopweddingband.com";
 const SEND_FAILED = "We couldn't send your message. Please try again.";
 
 // Every field has a real <label> (screen-reader only) because the placeholder is the visible hint.

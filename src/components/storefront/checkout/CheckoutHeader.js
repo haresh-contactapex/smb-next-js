@@ -10,11 +10,11 @@ export default async function CheckoutHeader() {
   return (
     <header className="border-b border-[#EFEFEF] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 sm:px-8 sm:py-5">
-        <Link href="/" aria-label="shopmyband.com home" className="flex-shrink-0">
+        <Link href="/" aria-label="shopweddingband.com home" className="flex-shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
           <img
             src={generalSettings?.logoUrl || "/storefront/logo.png"}
-            alt={generalSettings?.storeName || "shopmyband.com"}
+            alt={generalSettings?.storeName || "shopweddingband.com"}
             className="h-5 object-contain sm:h-7"
           />
         </Link>

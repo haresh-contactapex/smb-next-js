@@ -57,11 +57,11 @@ export default function SiteHeaderBar({ navLinks, customer }) {
       <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-3 lg:gap-4 xl:gap-8">
         <MobileMenu customer={customer} />
 
-        <Link href="/" className="flex-1 lg:flex-none flex justify-center lg:justify-start flex-shrink-0" aria-label="shopmyband.com home">
+        <Link href="/" className="flex-1 lg:flex-none flex justify-center lg:justify-start flex-shrink-0" aria-label="shopweddingband.com home">
           {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
           <img
             src={logoUrl || "/storefront/logo.png"}
-            alt={storeName || "shopmyband.com"}
+            alt={storeName || "shopweddingband.com"}
             className="h-7 sm:h-8 lg:h-7 xl:h-8 2xl:h-10 object-contain"
           />
         </Link>

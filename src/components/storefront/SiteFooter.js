@@ -116,11 +116,11 @@ export function SiteFooterView({ columns, texts, socialLinks = STORE_SOCIAL_LINK
           <img src="/storefront/footer-bg.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-[#3d3d3d]/65" />
           <div className="relative px-6 pt-8 pb-10 sm:px-12 sm:pt-10 sm:pb-12 lg:px-20">
-            <Link href="/" className="mx-auto block w-fit" aria-label="shopmyband.com home">
+            <Link href="/" className="mx-auto block w-fit" aria-label="shopweddingband.com home">
               {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
               <img
                 src={logoUrl || "/storefront/logo.png"}
-                alt={storeName || "shopmyband.com"}
+                alt={storeName || "shopweddingband.com"}
                 className="h-7 sm:h-8 object-contain brightness-0 invert"
               />
             </Link>

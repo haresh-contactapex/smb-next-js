@@ -8,7 +8,7 @@ export const DEFAULT_STORE_SETTINGS = {
   businessType: "LLC",
   storeUrl: "https://shopmyband.com",
   taxId: "",
-  supportEmail: "support@shopmyband.com",
+  supportEmail: "support@shopweddingband.com",
   supportPhone: "",
   supportHours: "Mon–Fri, 9am–6pm EST",
   storeIsLive: true,

@@ -6,7 +6,7 @@ export const DEFAULT_GENERAL_SETTINGS = {
   storeName: "Shop Wedding Band",
   logo: null,
   favicon: null,
-  storeEmail: "hello@shopmyband.com",
+  storeEmail: "hello@shopweddingband.com",
   phone: "",
   address: "",
   country: "United States",

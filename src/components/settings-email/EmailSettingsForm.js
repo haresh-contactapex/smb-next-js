@@ -228,7 +228,7 @@ export default function EmailSettingsForm() {
                 type="email"
                 value={settings.senderEmail}
                 onChange={(value) => setField("senderEmail", value)}
-                placeholder="orders@shopmyband.com"
+                placeholder="orders@shopweddingband.com"
                 error={errors.senderEmail}
                 inputRef={senderEmailInputRef}
                 onEnter={handleSave}

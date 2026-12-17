@@ -144,7 +144,7 @@ export default function NotificationsSettingsForm() {
               type="email"
               value={settings.notificationRecipientEmail}
               onChange={(value) => setField("notificationRecipientEmail", value)}
-              placeholder="admin@shopmyband.com"
+              placeholder="admin@shopweddingband.com"
               error={errors.notificationRecipientEmail}
               inputRef={notificationRecipientEmailInputRef}
               onEnter={handleSave}
