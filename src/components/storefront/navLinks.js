@@ -122,8 +122,8 @@ export const STORE_FOOTER_CITIES = [
 
 // Footer social icons: white masks of the SVGs in public/storefront/contact/icons.
 export const STORE_SOCIAL_LINKS = [
-  { label: "Facebook", href: "https://www.facebook.com/shopmyband/", icon: "/storefront/contact/icons/facebook.svg" },
+  { label: "Facebook", href: "https://www.facebook.com/shopweddingband/", icon: "/storefront/contact/icons/facebook.svg" },
   { label: "X", href: "https://x.com/ShopMyBand", icon: "/storefront/contact/icons/x.svg" },
-  { label: "Instagram", href: "https://www.instagram.com/shopmyband/", icon: "/storefront/contact/icons/instagram.svg" },
-  { label: "Pinterest", href: "https://www.pinterest.com/shopmyband/", icon: "/storefront/contact/icons/pinterest.svg" },
+  { label: "Instagram", href: "https://www.instagram.com/shopweddingband/", icon: "/storefront/contact/icons/instagram.svg" },
+  { label: "Pinterest", href: "https://www.pinterest.com/shopweddingband/", icon: "/storefront/contact/icons/pinterest.svg" },
 ];

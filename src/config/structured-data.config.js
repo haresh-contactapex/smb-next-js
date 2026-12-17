@@ -20,10 +20,10 @@ export const STRUCTURED_DATA_POLICY = {
     fallback: {
       logoUrl: "/uploads/2026/11/181cf6b6-d81b-48e6-af02-6f6b281cef55.png",
       sameAs: [
-        "https://www.facebook.com/shopmyband/",
+        "https://www.facebook.com/shopweddingband/",
         "https://x.com/ShopMyBand",
-        "https://www.instagram.com/shopmyband/",
-        "https://www.pinterest.com/shopmyband/",
+        "https://www.instagram.com/shopweddingband/",
+        "https://www.pinterest.com/shopweddingband/",
       ],
       phone: "+1-213-290-9999",
       email: "info@shopweddingband.com",
