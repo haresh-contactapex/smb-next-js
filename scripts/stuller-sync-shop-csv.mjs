@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { applyStuller, expandBandSizes } from "./stuller-overlay.mjs";
+import { applyStuller, expandBandSizes, sortVariantRows } from "./stuller-overlay.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = process.env.APP_DIR || path.join(os.homedir(), "public_html");
@@ -78,10 +78,11 @@ for (const folder of folders) {
     const { rows, attributeCount } = await exportProductRows(picked.map((p) => p.id));
     const { report, changedVariants } = applyStuller(rows, folderEntries, getStullerRows);
     if (!changedVariants) throw new Error("no variant matched a Stuller metal, nothing written");
+    const sortedRows = sortVariantRows(rows); // metals in the shop's order, band sizes 5 to 10
 
     const columns = buildCsvColumns(Math.max(1, attributeCount || 1));
     if (!columns.includes("variant_gallery_urls")) columns.splice(columns.indexOf("variant_image_url") + 1, 0, "variant_gallery_urls");
-    const lines = [columns.join(","), ...rows.map((r) => columns.map((c) => csvField(r[c])).join(","))];
+    const lines = [columns.join(","), ...sortedRows.map((r) => columns.map((c) => csvField(r[c])).join(","))];
 
     const dir = path.join(outDir, folder);
     mkdirSync(dir, { recursive: true });

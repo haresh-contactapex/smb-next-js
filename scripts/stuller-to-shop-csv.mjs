@@ -20,7 +20,7 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyStuller } from "./stuller-overlay.mjs";
+import { applyStuller, sortVariantRows } from "./stuller-overlay.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = process.env.APP_DIR || path.join(here, "..");
@@ -59,7 +59,7 @@ const { report, changedVariants } = applyStuller(rows, entries, getStullerRows, 
   keepPrices: process.argv.includes("--keep-prices"),
 });
 
-const csv = Papa.unparse({ fields: header, data: rows.map((r) => header.map((h) => r[h] ?? "")) }, { newline: "\n" });
+const csv = Papa.unparse({ fields: header, data: sortVariantRows(rows).map((r) => header.map((h) => r[h] ?? "")) }, { newline: "\n" });
 writeFileSync(outFile, csv, "utf8"); // no BOM, LF line ends: the same as the admin export
 console.log(report.join("\n"));
 console.log("\nWrote " + rows.length + " rows (" + changedVariants + " variants updated) to " + outFile);

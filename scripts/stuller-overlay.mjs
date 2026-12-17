@@ -47,6 +47,60 @@ export function expandBandSizes(fields, rows) {
   return { fields: outFields, rows: out };
 }
 
+// The order the shop lists the metals in: 14K White, Yellow, Rose, then 18K, then platinum.
+export const METAL_ORDER = [
+  "14K White Gold", "14K Yellow Gold", "14K Rose Gold",
+  "18K White Gold", "18K Yellow Gold", "18K Rose Gold",
+  "Platinum",
+];
+
+// Columns that belong to one variant row. Every other column (title, description, price, ...) is a product
+// field and only the first row of a product carries it; "handle" is on every row.
+const VARIANT_COLUMNS = new Set([
+  "handle",
+  "option1_name", "option1_value", "option2_name", "option2_value", "option3_name", "option3_value",
+  "variant_sku", "variant_price", "variant_compare_at_price", "variant_inventory_quantity",
+  "variant_weight", "variant_weight_unit", "variant_image_url", "variant_gallery_urls",
+]);
+
+// Puts the variant rows of each product in a fixed order: metal as listed in METAL_ORDER (any other value after
+// them, in the order first seen), then band size 5, 5.5, ... 10. The database returns variants unordered, so an
+// export can list sizes as 5, 5.5, 6, 10, 9.5, ... Returns a new array; products keep their place, and the
+// product fields move to the new first row of the product so the file still imports the same way.
+export function sortVariantRows(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.handle)) groups.set(row.handle, []);
+    groups.get(row.handle).push(row);
+  }
+  const out = [];
+  for (const group of groups.values()) {
+    const head = group[0];
+    const rank = new Map(METAL_ORDER.map((m, i) => [norm(m), i]));
+    for (const row of group) {
+      const key = norm(row.option1_value);
+      if (!rank.has(key)) rank.set(key, rank.size);
+    }
+    const size = (row) => {
+      const n = parseFloat(row.option2_value);
+      return Number.isFinite(n) ? n : 0;
+    };
+    const sorted = [...group].sort(
+      (a, b) => rank.get(norm(a.option1_value)) - rank.get(norm(b.option1_value)) || size(a) - size(b),
+    );
+    const first = sorted[0];
+    if (first !== head) {
+      for (const key of Object.keys(head)) {
+        if (VARIANT_COLUMNS.has(key)) continue;
+        first[key] = head[key];
+        head[key] = "";
+      }
+    }
+    out.push(...sorted);
+  }
+  return out;
+}
+
 export function applyStuller(rows, entries, getStullerRows, options) {
   const keepPrices = Boolean(options && options.keepPrices);
   const report = [];
