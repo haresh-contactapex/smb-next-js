@@ -18,5 +18,5 @@ COMMENT ON TABLE social_media_settings IS 'Backs the Settings -> Social Media pa
 
 -- Seeded with the links the storefront footer showed before this page was editable.
 INSERT INTO social_media_settings (id, facebook_url, twitter_url, instagram_url, pinterest_url)
-VALUES (1, 'https://www.facebook.com/shopmyband/', 'https://x.com/ShopMyBand', 'https://www.instagram.com/shopmyband/', 'https://www.pinterest.com/shopmyband/')
+VALUES (1, 'https://www.facebook.com/shopweddingband/', 'https://x.com/ShopWeddingBand', 'https://www.instagram.com/shopweddingband/', 'https://www.pinterest.com/shopweddingband/')
 ON CONFLICT (id) DO NOTHING;

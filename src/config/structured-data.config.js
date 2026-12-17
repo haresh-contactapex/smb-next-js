@@ -14,14 +14,14 @@ export const STRUCTURED_DATA_POLICY = {
   // Organization facts with no settings field. The logo, social links and contact details come from
   // Settings; the values under `fallback` are used only while those settings are empty.
   organization: {
-    alternateName: "ShopMyBand",
+    alternateName: "ShopWeddingBand",
     foundingDate: "2001",
     parentOrganization: { name: "MyBridalRing.com", url: "https://www.mybridalring.com" },
     fallback: {
       logoUrl: "/uploads/2026/11/181cf6b6-d81b-48e6-af02-6f6b281cef55.png",
       sameAs: [
         "https://www.facebook.com/shopweddingband/",
-        "https://x.com/ShopMyBand",
+        "https://x.com/ShopWeddingBand",
         "https://www.instagram.com/shopweddingband/",
         "https://www.pinterest.com/shopweddingband/",
       ],
