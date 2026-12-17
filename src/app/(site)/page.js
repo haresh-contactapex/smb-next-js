@@ -126,8 +126,9 @@ export default async function HomePage() {
                 <img src={item.src} alt={item.label} className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 group-focus-visible:scale-110" />
                 {/* The label and text are always shown; hovering or focusing the tile zooms the photo. */}
                 <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/25 to-black/10 p-5 text-white">
-                  <span className="text-[26px] uppercase leading-tight" style={DISPLAY}>{item.label}</span>
-                  <span className="mt-2 text-xs leading-relaxed">{item.text}</span>
+                  {/* Fixed-height title (two lines) and text (five lines) areas, so every tile's title starts at the same height. */}
+                  <span className="block min-h-[2.5em] text-[26px] uppercase leading-tight" style={DISPLAY}>{item.label}</span>
+                  <span className="mt-2 block min-h-[8.125em] text-xs leading-relaxed">{item.text}</span>
                 </span>
               </Link>
             </li>
