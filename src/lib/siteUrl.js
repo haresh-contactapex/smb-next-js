@@ -5,16 +5,24 @@ import { headers } from "next/headers";
 // NEXT_PUBLIC_SITE_URL) in .env.local wins; otherwise it is read from the current
 // request's host, which is right for pages, route handlers and Stripe's webhook alike.
 // Returns "" when neither is available, and callers then leave links out.
+//
+// The store's public address is the "www" one (https://www.shopweddingband.com), which is what the
+// canonical, Open Graph and schema.org URLs and the sitemap use, so the bare domain is always
+// rewritten to it, whether it came from SITE_URL or from the request's host.
+function withWww(origin) {
+  return origin.replace(/^(https?:\/\/)shopweddingband\.com(?=[:/]|$)/i, "$1www.shopweddingband.com");
+}
+
 export async function getSiteOrigin() {
   const configured = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured.replace(/\/+$/, "");
+  if (configured) return withWww(configured.replace(/\/+$/, ""));
 
   try {
     const requestHeaders = await headers();
     const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
     if (!host) return "";
     const protocol = requestHeaders.get("x-forwarded-proto") || (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
-    return `${protocol}://${host}`;
+    return withWww(`${protocol}://${host}`);
   } catch {
     return "";
   }
