@@ -4,7 +4,7 @@ import CheckoutPage from "@/components/storefront/checkout/CheckoutPage";
 import CheckoutSignInRequired from "@/components/storefront/checkout/CheckoutSignInRequired";
 import { loadCheckoutAccount, loadCheckoutSettings } from "@/lib/storefrontCheckout";
 
-export const metadata = { title: "Checkout | shopmyband.com" };
+export const metadata = { title: "Checkout | shopweddingband.com" };
 
 // Reads live tax and payment settings and the signed-in customer's saved
 // addresses, so never prerender it at build time.

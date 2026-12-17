@@ -74,10 +74,10 @@ export async function generateMetadata({ params, searchParams }) {
   const { handle } = await params;
   const preview = (await searchParams).preview === "1";
   const { product } = await loadProduct(handle, preview);
-  if (!product) return { title: "Product | shopmyband.com" };
+  if (!product) return { title: "Product | shopweddingband.com" };
   return {
     robots: preview ? { index: false, follow: false } : undefined,
-    title: product.seoTitle || `${product.title} | shopmyband.com`,
+    title: product.seoTitle || `${product.title} | shopweddingband.com`,
     description: product.seoDescription || undefined,
     ...(await socialMeta({ image: product.images?.[0] })),
   };

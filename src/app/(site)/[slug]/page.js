@@ -34,9 +34,9 @@ const loadPage = cache(async (slug) => getPublishedCmsPage(slug));
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const page = await loadPage(slug);
-  if (!page) return { title: "Page not found | shopmyband.com" };
+  if (!page) return { title: "Page not found | shopweddingband.com" };
   return {
-    title: page.seoTitle || `${page.title} | shopmyband.com`,
+    title: page.seoTitle || `${page.title} | shopweddingband.com`,
     description: page.seoDescription || undefined,
   };
 }

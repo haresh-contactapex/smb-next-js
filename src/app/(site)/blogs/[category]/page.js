@@ -16,9 +16,9 @@ const loadCategories = cache(async () => listPublishedBlogCategories());
 export async function generateMetadata({ params }) {
   const { category } = await params;
   const match = (await loadCategories()).find((item) => item.slug === category);
-  if (!match) return { title: "Page not found | shopmyband.com" };
+  if (!match) return { title: "Page not found | shopweddingband.com" };
   return {
-    title: `${match.name} | Blog | shopmyband.com`,
+    title: `${match.name} | Blog | shopweddingband.com`,
     description: `${match.name} articles, guides and buying tips from Shop Wedding Band.`,
   };
 }

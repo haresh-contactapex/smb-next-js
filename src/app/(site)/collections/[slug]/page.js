@@ -21,9 +21,9 @@ async function loadCategory(slug) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const { category } = await loadCategory(slug);
-  if (!category) return { title: "Collection | shopmyband.com" };
+  if (!category) return { title: "Collection | shopweddingband.com" };
   return {
-    title: category.seoTitle || `${category.name} | shopmyband.com`,
+    title: category.seoTitle || `${category.name} | shopweddingband.com`,
     description: category.seoDescription || undefined,
     ...(await socialMeta({ image: category.imageUrl && !category.imageUrl.startsWith("blob:") ? category.imageUrl : undefined })),
   };

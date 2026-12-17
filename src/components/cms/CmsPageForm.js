@@ -173,7 +173,7 @@ export default function CmsPageForm({ page = null }) {
     }
   }
 
-  const previewTitle = form.seoTitle || `${form.title || "Page title"} | shopmyband.com`;
+  const previewTitle = form.seoTitle || `${form.title || "Page title"} | shopweddingband.com`;
   const previewDescription = form.seoDescription || "Add a meta description to see how this page will look in search engine results.";
 
   return (

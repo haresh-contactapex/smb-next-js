@@ -3,7 +3,7 @@ import CartPage from "@/components/storefront/cart/CartPage";
 import { listStorefrontProducts } from "@/lib/products";
 import { getCurrencyTaxSettings } from "@/lib/currencyTaxSettings";
 
-export const metadata = { title: "Shopping Cart | shopmyband.com" };
+export const metadata = { title: "Shopping Cart | shopweddingband.com" };
 
 // Reads live catalog and tax settings, so never prerender it at build time.
 export const dynamic = "force-dynamic";

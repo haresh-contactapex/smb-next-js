@@ -2,7 +2,7 @@ import AccountShell from "@/components/account/AccountShell";
 import { currentCustomer } from "@/lib/auth/customerPage";
 
 export const metadata = {
-  title: { default: "My Account | shopmyband.com", template: "%s | My Account | shopmyband.com" },
+  title: { default: "My Account | shopweddingband.com", template: "%s | My Account | shopweddingband.com" },
   robots: { index: false, follow: false },
 };
 

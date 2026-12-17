@@ -23,10 +23,10 @@ const loadPost = cache(async (handle) => getPublishedBlogPost(handle));
 export async function generateMetadata({ params }) {
   const { handle } = await params;
   const post = await loadPost(handle);
-  if (!post) return { title: "Page not found | shopmyband.com" };
+  if (!post) return { title: "Page not found | shopweddingband.com" };
 
   const origin = await getSiteOrigin();
-  const title = post.seoTitle || `${post.title} | shopmyband.com`;
+  const title = post.seoTitle || `${post.title} | shopweddingband.com`;
   const description = post.seoDescription || post.excerpt || undefined;
   return {
     ...(origin ? { metadataBase: new URL(origin) } : {}),

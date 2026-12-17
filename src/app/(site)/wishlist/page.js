@@ -1,7 +1,7 @@
 import Breadcrumb from "@/components/storefront/Breadcrumb";
 import WishlistPage from "@/components/storefront/wishlist/WishlistPage";
 
-export const metadata = { title: "My Wishlist | shopmyband.com" };
+export const metadata = { title: "My Wishlist | shopweddingband.com" };
 
 // Everything on this page comes from the visitor's browser or account, read
 // client-side by WishlistPage, so the route itself has no data to load.

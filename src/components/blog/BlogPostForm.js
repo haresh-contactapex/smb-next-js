@@ -203,7 +203,7 @@ export default function BlogPostForm({ post = null, categories = [], defaultAuth
     }
   }
 
-  const previewTitle = form.seoTitle || `${form.title || "Post title"} | shopmyband.com`;
+  const previewTitle = form.seoTitle || `${form.title || "Post title"} | shopweddingband.com`;
   const previewDescription = form.seoDescription || "Add a meta description to see how this post will look in search engine results.";
 
   return (

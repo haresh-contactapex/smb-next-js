@@ -12,7 +12,7 @@ const readQuery = (value) => cleanSearchText(Array.isArray(value) ? value[0] : v
 export async function generateMetadata({ searchParams }) {
   const query = readQuery((await searchParams).q);
   return {
-    title: query ? `Search: ${query} | shopmyband.com` : "Search | shopmyband.com",
+    title: query ? `Search: ${query} | shopweddingband.com` : "Search | shopweddingband.com",
     robots: { index: false, follow: true },
   };
 }

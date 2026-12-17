@@ -8,7 +8,7 @@ import { STOREFRONT_PAGE_SIZE, listStorefrontFilterOptions, listStorefrontProduc
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "All Products | shopmyband.com",
+  title: "All Products | shopweddingband.com",
 };
 
 // The first page of ACTIVE products from the admin catalog; the listing loads

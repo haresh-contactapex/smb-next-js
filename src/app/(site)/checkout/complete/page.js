@@ -3,7 +3,7 @@ import CheckoutFooter from "@/components/storefront/checkout/CheckoutFooter";
 import CheckoutResult from "@/components/storefront/checkout/CheckoutResult";
 import { resolveCheckoutResult, resolveCodResult } from "@/lib/checkoutOrders";
 
-export const metadata = { title: "Order confirmation | shopmyband.com" };
+export const metadata = { title: "Order confirmation | shopweddingband.com" };
 
 // The outcome comes from Stripe, read on the server for every visit, so never prerender it.
 export const dynamic = "force-dynamic";
