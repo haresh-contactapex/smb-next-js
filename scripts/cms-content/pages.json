@@ -286,12 +286,12 @@
     "seoDescription": "Portland couples, your perfect ring does not need to be found on Alberta Street. Shop Wedding Band delivers wedding bands in diamond, gold and platinum fast to your door."
   },
   {
-    "slug": "wedding-bands",
-    "title": "Wedding Band",
+    "slug": "wedding-bands-old",
+    "title": "Wedding Band (old layout)",
     "folder": "landing",
     "group": null,
     "position": 5,
-    "content": "wedding-bands.html",
+    "content": "wedding-bands-old.html",
     "seoTitle": "Wedding Bands for Men and Women | Shop Wedding Band",
     "seoDescription": "Shop wedding bands for men and women: classic, diamond, lab grown and contemporary metal bands crafted in 18K gold and platinum."
   },
@@ -306,12 +306,12 @@
     "seoDescription": "Shop wedding bands for her and for him, plus contemporary metal, lab grown diamond, curved and thin bands crafted in 18K gold and platinum."
   },
   {
-    "slug": "wedding-band",
+    "slug": "wedding-bands",
     "title": "Wedding Band",
     "folder": "landing",
     "group": null,
     "position": 6,
-    "content": "wedding-band.html",
+    "content": "wedding-bands.html",
     "seoTitle": "Wedding Bands Guide: Find Your Perfect Ring Style Today",
     "seoDescription": "Not sure which wedding band is right for you? Explore gold, platinum, titanium and diamond styles for men and women and find your perfect match right here."
   },

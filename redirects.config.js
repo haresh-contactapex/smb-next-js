@@ -50,6 +50,8 @@ function buildRedirects() {
   // Old links that reach the canonical host (or any other host serving this app) directly.
   rules.push({ source: "/pages/:slug", destination: "/:slug", statusCode: 301 });
   rules.push({ source: "/collections/frontpage", destination: "/", statusCode: 301 });
+  // The Wedding Bands landing page moved from /wedding-band to /wedding-bands.
+  rules.push({ source: "/wedding-band", destination: "/wedding-bands", statusCode: 301 });
   // The all-products listing used to live at /women-wedding-bands.
   rules.push({ source: "/women-wedding-bands", destination: "/all-products", statusCode: 301 });
 

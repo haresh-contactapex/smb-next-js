@@ -111,7 +111,7 @@ export const DEFAULT_FOOTER_TEXTS = [
       "Our latest trendy collections include modern, classic wedding bands that are perfect for those looking for traditional yet timeless pieces. Our classic mens' wedding bands offer a sophisticated and masculine touch while classic women's wedding bands are perfect for any bride-to-be. Additionally, our selection of eternity bands including women's eternity bands and diamond eternity bands offer a stunning shine to match any engagement ring. Our white gold mens' wedding bands provide a sleek and modern look for grooms, while our women's wedding bands and gold wedding bands for women add a touch of elegance to any attire. Whether you're looking for a special piece for your big day or a timeless gift for an anniversary, Shop Wedding Band's latest collection of wedding and anniversary jewelry offers something for everyone.",
   },
   {
-    path: "/wedding-band",
+    path: "/wedding-bands",
     content:
       "Wedding bands symbolize love and commitment, suited to personal style and preference. From dazzling diamond wedding bands for that extra sparkle to unique men's wedding bands designed with modernity and elegance, and metal bands, there's an array of options to explore. The choice of metal for a wedding band is pivotal; precious yellow gold, feminine rose gold, contemporary white gold, or durable platinum provide a range of aesthetics. For women, the beauty of women's wedding bands is in their delicate and stylish designs. Comfort fit wedding bands are perfect for those seeking both individuality and ease in wear, symbolizing love sustainably.",
   },

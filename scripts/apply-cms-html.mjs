@@ -7,7 +7,7 @@
 //
 // Usage:  node scripts/apply-cms-html.mjs <slug> <file.html>             dry run
 //         node scripts/apply-cms-html.mjs --apply <slug> <file.html>     make the change
-// e.g.    node scripts/apply-cms-html.mjs --apply wedding-band src/cms-html/wedding-band.html
+// e.g.    node scripts/apply-cms-html.mjs --apply wedding-bands src/cms-html/wedding-bands.html
 
 import { readFileSync } from "fs";
 import { fileURLToPath, pathToFileURL } from "url";
