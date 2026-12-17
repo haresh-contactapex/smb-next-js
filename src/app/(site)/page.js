@@ -201,8 +201,8 @@ export default async function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSURANCE_ICON_PATH}/${item.icon}.png`} alt="" aria-hidden="true" className="h-9 w-10 shrink-0 object-contain" />
                 <div>
-                  <h3 className="text-[14px] font-semibold text-[#333333]">{item.title}</h3>
-                  <p className="mt-0.5 text-[13px] leading-snug">{item.text}</p>
+                  <h3 className="text-[14px] min-[1441px]:text-[16px] font-semibold text-[#333333]">{item.title}</h3>
+                  <p className="mt-0.5 text-[13px] min-[1441px]:text-[15px] leading-snug">{item.text}</p>
                 </div>
               </li>
             ))}
