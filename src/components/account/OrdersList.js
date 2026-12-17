@@ -85,7 +85,7 @@ export default function OrdersList({ data, counts, status, q, moneyFormat }) {
             <>
               <p className="text-[16px] font-semibold text-[#333333]">You haven&apos;t placed an order yet</p>
               <p className="max-w-sm text-[14px] text-gray-500">When you do, it will show up here so you can follow it.</p>
-              <Link href="/women-wedding-bands" className={`${BTN_DARK} mt-2`}>
+              <Link href="/all-products" className={`${BTN_DARK} mt-2`}>
                 Start shopping
               </Link>
             </>

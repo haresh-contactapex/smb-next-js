@@ -55,7 +55,7 @@ export default function ContactThankYou() {
       </p>
 
       <div className="mt-10 flex w-full max-w-[360px] flex-col gap-3">
-        <Link href="/women-wedding-bands" className={BUTTON}>
+        <Link href="/all-products" className={BUTTON}>
           Continue shopping
         </Link>
         <Link href="/" className="text-[14px] font-medium text-[#555555] underline underline-offset-2 hover:text-[#333333]">

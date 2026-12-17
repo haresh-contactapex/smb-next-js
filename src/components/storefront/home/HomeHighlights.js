@@ -47,7 +47,7 @@ export default function HomeHighlights({ mostLoved, newArrivals }) {
         ) : (
           <p className="py-10 text-center text-sm">
             New designs are on their way.{" "}
-            <Link href="/women-wedding-bands" className="text-[#d4920a] underline">
+            <Link href="/all-products" className="text-[#d4920a] underline">
               Browse all wedding bands
             </Link>
           </p>

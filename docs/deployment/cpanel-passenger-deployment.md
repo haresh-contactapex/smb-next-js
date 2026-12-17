@@ -282,7 +282,7 @@ NEXT_PUBLIC_RECAPTCHA_SITE_KEY=<your site key>
 
 ### 5.9 Verify
 
-* `/`, `/women-wedding-bands`, `/blog`, `/login`, `/admin/login`, `/cart` load.
+* `/`, `/all-products`, `/blog`, `/login`, `/admin/login`, `/cart` load.
 * `/api/storefront/products?limit=1` returns JSON with products (proves `DATABASE_URL`).
 * Log in to `/admin` with a staff account; upload an image in the media library. It must appear under
   `public_html/public/uploads/YYYY/MM/` and open at `/uploads/YYYY/MM/<file>`; delete it again and check the file

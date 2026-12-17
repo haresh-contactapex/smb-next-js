@@ -1,6 +1,6 @@
 # Storefront product listing
 
-The public listing at `/women-wedding-bands`: a filter bar and a grid of ACTIVE
+The public listing at `/all-products`: a filter bar and a grid of ACTIVE
 catalog products, with **Load more** paging. There is no listing table; it reads
 the admin catalog (`products`, `product_media`, `product_variants`).
 
@@ -8,10 +8,10 @@ the admin catalog (`products`, `product_media`, `product_variants`).
 
 | Piece | Path |
 | --- | --- |
-| Page (loads the first page, passes the total) | `src/app/(site)/women-wedding-bands/page.js` |
+| Page (loads the first page, passes the total) | `src/app/(site)/all-products/page.js` |
 | Filter bar, grid, Load more, price search | `src/components/storefront/ProductListing.js` |
 | Card (wishlist heart, cart icon) | `src/components/storefront/ProductCard.js` |
-| Shimmer skeletons (page load, filter search, Load more) | `ProductListingSkeleton.js`, `src/app/(site)/women-wedding-bands/loading.js` |
+| Shimmer skeletons (page load, filter search, Load more) | `ProductListingSkeleton.js`, `src/app/(site)/all-products/loading.js` |
 | Query | `queryStorefrontProducts()`, `listStorefrontProductsPage()` in `src/lib/products.js` |
 | Sort options (shared by the dropdown and the query) | `src/lib/productSort.js` |
 | Public endpoint | `src/app/api/storefront/products/route.js` |

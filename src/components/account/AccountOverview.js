@@ -120,7 +120,7 @@ export default function AccountOverview({ customer, counts, recentOrders, wishli
             <p className="text-[15px] font-semibold text-[#333333]">No orders yet</p>
             <p className="text-[14px] text-gray-500">
               Once you place an order it will appear here.{" "}
-              <Link href="/women-wedding-bands" className={TEXT_LINK}>
+              <Link href="/all-products" className={TEXT_LINK}>
                 Start shopping
               </Link>
             </p>

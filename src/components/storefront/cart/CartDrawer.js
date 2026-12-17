@@ -105,7 +105,7 @@ export default function CartDrawer() {
             <StoreIcon name="bag" className="w-12 h-12 text-gray-300" />
             <p className="text-[16px] text-[#555555]">Your cart is empty.</p>
             <Link
-              href="/women-wedding-bands"
+              href="/all-products"
               onClick={closeCart}
               className="rounded bg-[#4A4A4A] px-6 py-3 text-[14px] font-semibold text-white hover:bg-[#d4920a] transition-colors"
             >

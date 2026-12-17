@@ -174,7 +174,7 @@ export default function CheckoutPage({ settings, account = null }) {
         <h1 className="text-[22px] font-semibold text-[#222222]">Your cart is empty</h1>
         <p className="text-[16px] text-[#555555]">Add something to your cart to check out.</p>
         <Link
-          href="/women-wedding-bands"
+          href="/all-products"
           className="mt-2 rounded-lg bg-[#d4920a] px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#b87c06]"
         >
           Continue shopping

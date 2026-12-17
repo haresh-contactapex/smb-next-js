@@ -24,7 +24,7 @@ export default function WishlistPage({ gridClassName = "grid-cols-1 gap-x-6 gap-
         <StoreIcon name="heart" className="h-12 w-12 text-gray-300" />
         <p className="text-[16px] text-[#555555]">Your wishlist is empty. Tap the heart on any product to save it here.</p>
         <Link
-          href="/women-wedding-bands"
+          href="/all-products"
           className="rounded bg-[#4A4A4A] px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#d4920a]"
         >
           Continue shopping

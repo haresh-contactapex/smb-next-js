@@ -95,7 +95,7 @@ export default function CheckoutResult({ result }) {
 
       <div className="mt-10 flex w-full max-w-[360px] flex-col gap-3">
         {outcome.placed ? (
-          <Link href="/women-wedding-bands" className={CHECKOUT_BUTTON}>
+          <Link href="/all-products" className={CHECKOUT_BUTTON}>
             Continue shopping
           </Link>
         ) : (

@@ -30,7 +30,7 @@ export default async function WomenWeddingBandsPage() {
   const { products, total, filterOptions, failed } = await loadProducts();
 
   const schemaCtx = await loadSchemaContext().catch(() => null);
-  const path = "/women-wedding-bands";
+  const path = "/all-products";
   const schema = schemaCtx
     ? [
         collectionSchema(

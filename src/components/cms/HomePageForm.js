@@ -251,7 +251,7 @@ export default function HomePageForm({ initial }) {
           {area(["hero", "intro"], "Introduction", 5)}
           <div className="grid gap-4 sm:grid-cols-2">
             {text(["hero", "buttonLabel"], "Button text")}
-            {text(["hero", "buttonHref"], "Button link", { hint: "A page like /women-wedding-bands, or an https:// address." })}
+            {text(["hero", "buttonHref"], "Button link", { hint: "A page like /all-products, or an https:// address." })}
           </div>
         </SectionCard>
 

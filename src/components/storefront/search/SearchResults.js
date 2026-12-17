@@ -60,7 +60,7 @@ export default function SearchResults({ query, initialProducts, initialTotal, fa
         </p>
         <p className="mt-2 text-sm">Check the spelling, try a different word, or browse the collection.</p>
         <Link
-          href="/women-wedding-bands"
+          href="/all-products"
           className="mt-6 inline-block bg-[#d4920a] px-8 py-3 text-sm font-semibold uppercase tracking-wide text-white rounded-md transition-colors hover:bg-[#b87c06]"
         >
           Browse Wedding Bands

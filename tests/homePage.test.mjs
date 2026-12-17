@@ -30,7 +30,7 @@ test("required text and over-long text are reported under the field's dotted pat
 });
 
 test("links accept this site's pages and https only, never other schemes or protocol-relative addresses", () => {
-  for (const good of ["/women-wedding-bands", "/collections/eternity-bands", "https://shopmyband.com/x"]) {
+  for (const good of ["/all-products", "/collections/eternity-bands", "https://shopmyband.com/x"]) {
     const input = clone();
     input.hero.buttonHref = good;
     assert.equal(normalizeHomePage(input).errors["hero.buttonHref"], undefined, good);

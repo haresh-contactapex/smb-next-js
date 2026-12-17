@@ -91,6 +91,6 @@ test("blog post and listing schema", async () => {
 });
 
 test("collection schema accepts an explicit path", () => {
-  const c = collectionSchema({ name: "Women Wedding Bands" }, [], ctx, { path: "/women-wedding-bands" });
-  assert.equal(c.url, "https://www.shopweddingband.com/women-wedding-bands");
+  const c = collectionSchema({ name: "Women Wedding Bands" }, [], ctx, { path: "/all-products" });
+  assert.equal(c.url, "https://www.shopweddingband.com/all-products");
 });

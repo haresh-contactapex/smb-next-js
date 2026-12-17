@@ -44,7 +44,7 @@ export const DEFAULT_HOME_PAGE = {
   collections: [
     {
       label: "Wedding Bands",
-      href: "/women-wedding-bands",
+      href: "/all-products",
       src: "/storefront/wedding-bands/hero.jpg",
       text: "Custom wedding bands for men and women, crafted in white, yellow and rose gold and platinum.",
     },

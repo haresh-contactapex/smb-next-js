@@ -34,7 +34,7 @@ export const CMS_FOOTER_GROUPS = [
 export const RESERVED_SLUGS = new Set([
   "account", "admin", "api", "blog", "blogs", "cart", "checkout", "collections", "forgot-password", "login",
   "maintenance", "products", "register", "reset-password", "search", "storefront", "thank-you",
-  "uploads", "wishlist", "women-wedding-bands",
+  "uploads", "wishlist", "all-products",
 ]);
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

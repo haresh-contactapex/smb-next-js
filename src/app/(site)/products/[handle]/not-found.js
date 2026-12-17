@@ -16,7 +16,7 @@ export default function ProductNotFound() {
           This product may have been removed or the link may be out of date.
         </p>
         <Link
-          href="/women-wedding-bands"
+          href="/all-products"
           className="inline-block bg-[#d4920a] hover:bg-[#b87c06] text-white text-sm font-semibold tracking-wide uppercase px-8 py-3 rounded-md transition-colors"
         >
           Browse Wedding Bands
