@@ -6,7 +6,7 @@ export const BUSINESS_TYPES = ["Sole Proprietorship", "LLC", "Corporation", "Par
 export const DEFAULT_STORE_SETTINGS = {
   legalBusinessName: "Shop Wedding Band LLC",
   businessType: "LLC",
-  storeUrl: "https://shopmyband.com",
+  storeUrl: "https://shopweddingband.com",
   taxId: "",
   supportEmail: "support@shopweddingband.com",
   supportPhone: "",

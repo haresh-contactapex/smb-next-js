@@ -8,7 +8,7 @@ import {
 const ERROR_FIELD = "!border-red-400 focus:!border-red-400 !bg-red-50 focus:!bg-red-50 dark:!bg-red-500/10 dark:focus:!bg-red-500/10";
 const LABEL = "text-[12px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500";
 
-const SITE = "https://www.shopmyband.com";
+const SITE = "https://www.shopweddingband.com";
 // A long prefix (a post's /blogs/<category>/) is shortened from the left in the field.
 const PREFIX_DISPLAY_MAX = 28;
 

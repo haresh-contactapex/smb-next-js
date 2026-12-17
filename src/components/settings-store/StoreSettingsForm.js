@@ -135,7 +135,7 @@ export default function StoreSettingsForm() {
                 label="Store URL"
                 value={settings.storeUrl}
                 onChange={(value) => setField("storeUrl", value)}
-                placeholder="https://shopmyband.com"
+                placeholder="https://shopweddingband.com"
                 error={errors.storeUrl}
                 inputRef={storeUrlInputRef}
                 onEnter={handleSave}
