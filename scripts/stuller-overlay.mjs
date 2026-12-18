@@ -7,21 +7,25 @@
 // getStullerRows  (category) => rows of that category's Stuller file (columns BaseSku, Metal, Price, ImageUrls)
 //
 // For each variant of a mapped product whose Color (the metal) exists at Stuller:
-//   variant_price        = Stuller price x 1.5 (+ $650 for platinum), 2 decimals
+//   variant_price        = Stuller price x 1.5, 2 decimals (the same for every band size 5 to 10)
 //   variant_image_url    = first Stuller photo of that metal
 //   variant_gallery_urls = all Stuller photos of that metal, ";"-separated
 // 18K White/Yellow/Rose = the same color's 14K shop price + $450, with the Stuller 18K photos when there are
-// any, else that color's 14K photos. The product-level price becomes the lowest variant price.
+// any, else that color's 14K photos. Platinum = the 14K White Gold shop price of the same band size + $650
+// (Stuller's platinum price is not used), with Stuller's platinum photos when there are any. The product-level
+// price becomes the lowest variant price.
 // "colors" in an entry maps a shop Color value to a Stuller Metal where the names differ.
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
+const PLATINUM_EXTRA = 650;
 const norm = (s) => String(s || "").trim().toLowerCase();
 
+// Shop price of a 14K metal: Stuller's price x 1.5. Stuller prices each style at ring size 7 (its RingSize), and
+// the shop sells every band size 5 to 10 at that one price. 18K and platinum are priced from the 14K price.
 export function shopPrice(stullerPrice, metal) {
   let price = Number(stullerPrice) * 1.5;
-  if (/18K/i.test(metal)) price += 450;
-  else if (/platinum/i.test(metal)) price += 650;
+  if (/18K/i.test(metal)) price += EIGHTEEN_K_EXTRA;
   return Math.round(price * 100) / 100;
 }
 
@@ -135,10 +139,16 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     const left = new Set();
     const perMetal = new Map(); // metal -> { n, price, photos }
     const colorMap = new Map(Object.entries(entry.colors || {}).map(([k, v]) => [norm(k), v]));
+    const platinumRows = [];
     for (const row of productRows) {
       const metal = row.option1_value;
       let source = byMetal.get(norm(colorMap.get(norm(metal)) ?? metal));
       let price;
+      if (/^platinum$/i.test(String(metal || "").trim())) {
+        // The price is set below from the 14K White Gold price; only the photos come from Stuller here.
+        platinumRows.push({ row, photos: source ? photosOf(source) : [] });
+        continue;
+      }
       const eighteen = /^18K\s+(White|Yellow|Rose)\s+Gold$/i.exec(String(metal || "").trim());
       const fourteen = eighteen && byMetal.get(norm("14K " + eighteen[1] + " Gold"));
       if (fourteen) {
@@ -159,6 +169,36 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       const seen = perMetal.get(metal) || { n: 0, price, photos: photos.length };
       seen.n += 1;
       perMetal.set(metal, seen);
+    }
+
+    // Platinum = the 14K White Gold price of the same band size + $650 (whatever that price is now, whether it
+    // came from Stuller or was left as is). Platinum photos come from Stuller's platinum when it has any.
+    const whitePrice = new Map();
+    for (const row of productRows) {
+      if (/^14K\s+White\s+Gold$/i.test(String(row.option1_value || "").trim())) {
+        whitePrice.set(row.option2_value + "|" + row.option3_value, Number(row.variant_price));
+      }
+    }
+    for (const { row, photos } of platinumRows) {
+      let touched = false;
+      if (photos.length) {
+        row.variant_image_url = photos[0];
+        row.variant_gallery_urls = photos.join(";");
+        touched = true;
+      }
+      const white = whitePrice.get(row.option2_value + "|" + row.option3_value);
+      if (!keepPrices && Number.isFinite(white) && white > 0) {
+        row.variant_price = (Math.round((white + PLATINUM_EXTRA) * 100) / 100).toFixed(2);
+        touched = true;
+      } else if (!keepPrices) {
+        left.add("Platinum (no 14K White Gold price)");
+      }
+      if (!touched) continue;
+      changedVariants += 1;
+      const price = Number(row.variant_price);
+      const seen = perMetal.get(row.option1_value) || { n: 0, price, photos: photos.length };
+      seen.n += 1;
+      perMetal.set(row.option1_value, seen);
     }
 
     // The product price is the lowest variant price (what the admin form does too).
