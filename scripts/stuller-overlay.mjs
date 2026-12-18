@@ -4,13 +4,16 @@
 //
 // rows            shop rows as objects keyed by column name (handle, price, option1_value, variant_price, ...)
 // entries         Map of shop handle -> { category, baseSku, colors? } (see stuller-map.json)
-// getStullerRows  (category) => rows of that category's Stuller file (columns BaseSku, Metal, Price, ImageUrls)
+// getStullerRows  (category) => rows of that category's Stuller file (columns BaseSku, Metal, Price, SizePrices,
+//                 ImageUrls)
 //
 // For each variant of a mapped product whose Color (the metal) exists at Stuller:
-//   variant_price        = Stuller price x 1.5, 2 decimals (the same for every band size 5 to 10)
+//   variant_price        = Stuller price of that band size x 1.5, 2 decimals. Stuller prices a ring by size (sizing
+//                          charge), so the SizePrices column ("5=815.99|6=846.99|...", written by stuller_variants.php)
+//                          gives each size its own price; a size missing there uses the file's plain Price
 //   variant_image_url    = first Stuller photo of that metal
 //   variant_gallery_urls = all Stuller photos of that metal, ";"-separated
-// 18K White/Yellow/Rose = the same color's 14K shop price + $450, with the Stuller 18K photos when there are
+// 18K White/Yellow/Rose = the same color's 14K shop price of the same band size + $450, with the Stuller 18K photos when there are
 // any, else that color's 14K photos. Platinum = the 14K White Gold shop price of the same band size + $650
 // (Stuller's platinum price is not used), with Stuller's platinum photos when there are any. The product-level
 // price becomes the lowest variant price.
@@ -21,12 +24,22 @@ const EIGHTEEN_K_EXTRA = 450;
 const PLATINUM_EXTRA = 650;
 const norm = (s) => String(s || "").trim().toLowerCase();
 
-// Shop price of a 14K metal: Stuller's price x 1.5. Stuller prices each style at ring size 7 (its RingSize), and
-// the shop sells every band size 5 to 10 at that one price. 18K and platinum are priced from the 14K price.
+// Shop price of a 14K metal: Stuller's price x 1.5. 18K and platinum are priced from the 14K price of the same size.
 export function shopPrice(stullerPrice, metal) {
   let price = Number(stullerPrice) * 1.5;
   if (/18K/i.test(metal)) price += EIGHTEEN_K_EXTRA;
   return Math.round(price * 100) / 100;
+}
+
+// Stuller's price of one metal at one band size: the size's entry in the SizePrices column ("5=815.99|6=846.99"),
+// else the row's plain Price (Stuller's price at ring size 7).
+export function stullerPriceAt(stullerRow, size) {
+  const want = parseFloat(size);
+  for (const part of String(stullerRow.SizePrices || "").split("|")) {
+    const [key, value] = part.split("=");
+    if (Number.isFinite(want) && parseFloat(key) === want && Number(value) > 0) return Number(value);
+  }
+  return Number(stullerRow.Price);
 }
 
 const photosOf = (row) =>
@@ -152,10 +165,10 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       const eighteen = /^18K\s+(White|Yellow|Rose)\s+Gold$/i.exec(String(metal || "").trim());
       const fourteen = eighteen && byMetal.get(norm("14K " + eighteen[1] + " Gold"));
       if (fourteen) {
-        price = Math.round((shopPrice(fourteen.Price, fourteen.Metal) + EIGHTEEN_K_EXTRA) * 100) / 100;
+        price = Math.round((shopPrice(stullerPriceAt(fourteen, row.option2_value), fourteen.Metal) + EIGHTEEN_K_EXTRA) * 100) / 100;
         source = source || fourteen;
       } else if (source) {
-        price = shopPrice(source.Price, source.Metal);
+        price = shopPrice(stullerPriceAt(source, row.option2_value), source.Metal);
       } else {
         left.add(metal || "(no Color)");
         continue;
@@ -166,8 +179,10 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       row.variant_image_url = photos[0] || row.variant_image_url || "";
       row.variant_gallery_urls = photos.join(";");
       changedVariants += 1;
-      const seen = perMetal.get(metal) || { n: 0, price, photos: photos.length };
+      const seen = perMetal.get(metal) || { n: 0, price, max: price, photos: photos.length };
       seen.n += 1;
+      seen.price = Math.min(seen.price, price);
+      seen.max = Math.max(seen.max, price);
       perMetal.set(metal, seen);
     }
 
@@ -196,8 +211,10 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       if (!touched) continue;
       changedVariants += 1;
       const price = Number(row.variant_price);
-      const seen = perMetal.get(row.option1_value) || { n: 0, price, photos: photos.length };
+      const seen = perMetal.get(row.option1_value) || { n: 0, price, max: price, photos: photos.length };
       seen.n += 1;
+      seen.price = Math.min(seen.price, price);
+      seen.max = Math.max(seen.max, price);
       perMetal.set(row.option1_value, seen);
     }
 
@@ -209,7 +226,8 @@ export function applyStuller(rows, entries, getStullerRows, options) {
 
     report.push(handle + "  <-  Stuller " + entry.baseSku);
     for (const [metal, m] of perMetal) {
-      report.push("   " + metal + ": " + m.n + " variants -> " + m.price.toFixed(2) + ", " + m.photos + " photos");
+      const range = m.max > m.price ? m.price.toFixed(2) + " to " + m.max.toFixed(2) : m.price.toFixed(2);
+      report.push("   " + metal + ": " + m.n + " variants -> " + range + ", " + m.photos + " photos");
     }
     if (left.size) report.push("   left as is: " + [...left].join(", "));
   }
