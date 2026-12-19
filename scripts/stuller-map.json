@@ -81,6 +81,11 @@
   },
   {
     "category": "womens-classic-band",
+    "handle": "standard-weight-womens-half-round-band",
+    "baseSku": "HRE6.5:138437:P"
+  },
+  {
+    "category": "womens-classic-band",
     "handle": "standard-fit-womens-flat-tapered-wedding-band",
     "baseSku": "FT6:2006:P"
   },
