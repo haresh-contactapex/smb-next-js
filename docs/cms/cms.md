@@ -14,6 +14,10 @@ npm run db:seed:cms -- education         # or a whole set of pages: education, c
 
 The seed script never overwrites a page whose URL already exists. Every page is listed in `scripts/cms-content/pages.json` (slug, title, `folder` (the set it came with, only used to pick pages to seed), footer group or none, footer link text, order and SEO fields). The city pages have no footer group. A page is created as an empty **draft** (nothing is live until someone writes the content and publishes it), unless its content is ready in `scripts/cms-content/<slug>.html`: it is then created with that content, cleaned by the same sanitizer, and **published**. Pictures used by those pages are in `public/storefront/<page or group>/` and are referenced by path, so they are served with the site rather than from the Media library. Page URLs follow the handles the old store used (`/pages/gold` became `/gold`), so one redirect rule `/pages/:handle` to `/:handle` covers them. Until the migration has run, the admin CMS pages explain what is missing, and the storefront simply has no content pages (an unknown URL is a normal 404 and the footer shows no columns).
 
+## Page address renames (December 2026)
+
+The page slugs follow the URL Slugs column of the "Shop Wedding Band Meta Tags" sheet (for example `/contact` is now `/contact-us`, `/gold` is `/gold-jewelry-guide`, `/los-angeles` is `/wedding-bands-los-angeles`, and the collection `new-arrivals` is `new-arrival-wedding-bands`). The full old-to-new list is `RENAMED_PAGES` / `RENAMED_COLLECTIONS` in `redirects.config.js`, which also 301-redirects every old address (and the old store's `/pages/<old>`) to the new one in a single hop. `scripts/cms-content/pages.json` and the export file hold the new slugs. A database that still has the old slugs is brought up to date with `node scripts/rename-page-slugs-2026-12.mjs` (a dry run), then `--apply` after a backup.
+
 ## Data
 
 SQL: [`cms-pages-table-only.sql`](cms-pages-table-only.sql) and [`footer-texts-table-only.sql`](footer-texts-table-only.sql).

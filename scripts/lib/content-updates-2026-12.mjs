@@ -24,7 +24,7 @@ export const COLLECTION_IMAGE_PAIRS = [
 ];
 
 // Home page content (the home_page.content JSON):
-//  - Our Story button -> /about-us (was the women's wedding bands listing)
+//  - Our Story button -> /about-shop-wedding-band (was the women's wedding bands listing)
 //  - hero Shop Now button -> /wedding-bands
 //  - the Wedding Bands collection tile -> /all-products (the listing moved from /women-wedding-bands)
 //  - Classic and Anniversary collection photos swapped
@@ -35,11 +35,11 @@ export function updateHomeContent(input) {
 
   if (content.story && typeof content.story.buttonHref === "string") {
     if (pathOf(content.story.buttonHref) === "/women-wedding-bands" || pathOf(content.story.buttonHref) === "/all-products") {
-      if (content.story.buttonHref !== "/about-us") {
-        content.story.buttonHref = "/about-us";
-        notes.push("story.buttonHref -> /about-us");
+      if (content.story.buttonHref !== "/about-shop-wedding-band") {
+        content.story.buttonHref = "/about-shop-wedding-band";
+        notes.push("story.buttonHref -> /about-shop-wedding-band");
       }
-    } else if (content.story.buttonHref !== "/about-us") {
+    } else if (content.story.buttonHref !== "/about-shop-wedding-band") {
       notes.push(`story.buttonHref left as ${content.story.buttonHref} (not the old default)`);
     }
   }

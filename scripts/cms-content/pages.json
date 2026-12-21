@@ -1,6 +1,6 @@
 [
   {
-    "slug": "about-us",
+    "slug": "about-shop-wedding-band",
     "title": "About Us",
     "folder": "customer-service",
     "group": "customer-service",
@@ -11,7 +11,7 @@
     "seoDescription": "Who owns ShopWeddingBand? It's a division of My Bridal Ring, a family-owned Los Angeles jewelry manufacturer with 25+ years of experience and free lifetime cleaning."
   },
   {
-    "slug": "appraisal",
+    "slug": "wedding-band-appraisal",
     "title": "Appraisal",
     "folder": "customer-service",
     "group": "customer-service",
@@ -22,7 +22,7 @@
     "seoDescription": "My Bridal Ring can't insure jewelry, but you can request a jewelry appraisal for insurance. Email us your order number to get started with your wedding band or ring."
   },
   {
-    "slug": "returns-shipping",
+    "slug": "returns-and-shipping-policy",
     "title": "Returns & Shipping",
     "folder": "customer-service",
     "group": "customer-service",
@@ -33,7 +33,7 @@
     "seoDescription": "Can you return your wedding ring? Yes, within 30 days if it's unengraved, uncustomized and in original condition. Review steps, packaging rules and shipping details."
   },
   {
-    "slug": "product-warranty",
+    "slug": "wedding-band-warranty",
     "title": "Lifetime Manufacturer Warranty",
     "folder": "customer-service",
     "group": "customer-service",
@@ -77,7 +77,7 @@
     "seoDescription": "Engagement ring buying guide: compare diamond shapes, 4Cs, metals and settings, then match your wedding band to your ring for a seamless, stackable look. Shop today."
   },
   {
-    "slug": "ring-sizer-tool",
+    "slug": "online-ring-sizer-tool",
     "title": "Ring Sizer Tool",
     "folder": "education",
     "group": "education",
@@ -99,7 +99,7 @@
     "seoDescription": "Diamond size chart: a 1 carat round diamond measures about 6.5 mm wide. Compare mm to carat across every shape and find lab-grown and natural wedding bands that fit."
   },
   {
-    "slug": "diamonds-education",
+    "slug": "diamond-education",
     "title": "Diamonds Education",
     "folder": "education",
     "group": "education",
@@ -110,7 +110,7 @@
     "seoDescription": "Does cut matter more than carat? Discover how diamond cut, color, clarity and certification influence sparkle and value, then choose a diamond for your wedding band."
   },
   {
-    "slug": "gold",
+    "slug": "gold-jewelry-guide",
     "title": "Gold",
     "folder": "education",
     "group": "education",
@@ -121,7 +121,7 @@
     "seoDescription": "Learn how gold karats work: 24k is pure gold, 18k is 75% gold and 14k is 58.3%. Compare yellow, white and rose gold and see what to check before you buy a gold ring."
   },
   {
-    "slug": "silver",
+    "slug": "silver-jewelry-guide",
     "title": "Silver",
     "folder": "education",
     "group": "education",
@@ -132,7 +132,7 @@
     "seoDescription": "What is sterling silver? It is 92.5% silver and 7.5% copper. Learn why pure silver is too soft for jewelry and why this alloy is a popular, affordable jewelry metal."
   },
   {
-    "slug": "platinum",
+    "slug": "platinum-jewelry-guide",
     "title": "Platinum",
     "folder": "education",
     "group": "education",
@@ -143,7 +143,7 @@
     "seoDescription": "What is platinum jewelry made of? Learn about 95% platinum purity, the metals mixed in (palladium, iridium, ruthenium), and why it suits stone settings and rings."
   },
   {
-    "slug": "jewelry",
+    "slug": "jewelry-care-guide",
     "title": "Jewelry",
     "folder": "education",
     "group": "education",
@@ -154,7 +154,7 @@
     "seoDescription": "How do you take care of jewelry? Clean with soap and water, skip perfume and harsh chemicals, and store pieces in a soft pouch. Get the full jewelry care tips."
   },
   {
-    "slug": "contact",
+    "slug": "contact-us",
     "title": "Contact US",
     "folder": "customer-service",
     "group": "customer-service",
@@ -165,7 +165,7 @@
     "seoDescription": "Have questions about your order, returns or warranty? Contact ShopWeddingBand for help with wedding band sizing, shipping and how to measure ring size at home today."
   },
   {
-    "slug": "los-angeles",
+    "slug": "wedding-bands-los-angeles",
     "title": "Los Angeles Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -176,7 +176,7 @@
     "seoDescription": "Looking for wedding bands in Los Angeles? Shop Wedding Band offers diamond, gold and platinum wedding rings for LA couples, delivered fast with expert guidance online."
   },
   {
-    "slug": "new-york",
+    "slug": "wedding-bands-new-york",
     "title": "New York Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -187,7 +187,7 @@
     "seoDescription": "Find the perfect wedding band in New York without leaving home. Shop diamond, gold and platinum rings online with fast delivery and expert support for NYC couples."
   },
   {
-    "slug": "atlanta",
+    "slug": "wedding-bands-atlanta",
     "title": "Atlanta Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -198,7 +198,7 @@
     "seoDescription": "Atlanta couples deserve a ring as bold as their city. Shop Wedding Band offers wedding bands in diamond, gold and platinum with fast delivery and expert support online."
   },
   {
-    "slug": "chicago",
+    "slug": "wedding-bands-chicago",
     "title": "Chicago Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -209,7 +209,7 @@
     "seoDescription": "Chicago couples, find your forever ring right here. Shop Wedding Band delivers wedding bands in diamond, gold and platinum to your door, with expert online guidance."
   },
   {
-    "slug": "texas",
+    "slug": "wedding-bands-texas",
     "title": "Texas Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -220,7 +220,7 @@
     "seoDescription": "From Dallas to Houston to San Antonio, Texas couples trust Shop Wedding Band for wedding bands in diamond, gold and platinum. Find your perfect ring without leaving home."
   },
   {
-    "slug": "seattle",
+    "slug": "wedding-bands-seattle",
     "title": "Seattle Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -231,7 +231,7 @@
     "seoDescription": "Seattle couples, your perfect ring is closer than Pike Place. Shop Wedding Band offers wedding bands in diamond, gold and platinum, delivered fast to your Seattle door."
   },
   {
-    "slug": "san-francisco",
+    "slug": "wedding-bands-san-francisco",
     "title": "San Francisco Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -242,7 +242,7 @@
     "seoDescription": "No need to cross the Golden Gate for the perfect ring. Shop Wedding Band offers wedding bands in diamond, gold and platinum for San Francisco couples, delivered fast."
   },
   {
-    "slug": "denver",
+    "slug": "wedding-bands-denver",
     "title": "Denver Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -253,7 +253,7 @@
     "seoDescription": "Mile High love deserves a ring that shines just as bright. Shop Wedding Band offers wedding bands in diamond, gold and platinum for Denver couples, fast to your door."
   },
   {
-    "slug": "austin",
+    "slug": "wedding-bands-austin",
     "title": "Austin Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -264,7 +264,7 @@
     "seoDescription": "Keep Austin weird and your ring brilliant. Shop Wedding Band offers wedding bands in diamond, gold and platinum for Austin couples, delivered fast right to your door."
   },
   {
-    "slug": "arizona",
+    "slug": "wedding-bands-arizona",
     "title": "Arizona Wedding Bands",
     "folder": "cities",
     "group": null,
@@ -275,7 +275,7 @@
     "seoDescription": "Desert sunsets are stunning but your ring should outshine them. Shop Wedding Band offers wedding bands in diamond, gold and platinum for Arizona couples, delivered fast."
   },
   {
-    "slug": "portland",
+    "slug": "wedding-bands-portland",
     "title": "Portland Wedding Bands",
     "folder": "cities",
     "group": null,

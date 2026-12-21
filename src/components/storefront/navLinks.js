@@ -57,7 +57,7 @@ export const STORE_NAV_LINKS = [
   { label: "Anniversary Bands", href: ANNIVERSARY_BANDS_PAGE_HREF, megaMenu: ANNIVERSARY_BANDS_MENU },
   { label: "Classic Bands", href: CLASSIC_BANDS_PAGE_HREF, megaMenu: CLASSIC_BANDS_MENU },
   { label: "Eternity Bands", href: collection("eternity-bands") },
-  { label: "New Arrivals", href: collection("new-arrivals") },
+  { label: "New Arrivals", href: collection("new-arrival-wedding-bands") },
 ];
 
 // Every category slug used by a mega menu item, for loading their descriptions.
@@ -107,17 +107,17 @@ export const STORE_DEVELOPER = { label: "Los Angeles Web Development", href: "ht
 
 // City landing pages (CMS pages at /<slug>), linked in a row under the footer blurb.
 export const STORE_FOOTER_CITIES = [
-  { label: "Los Angeles", slug: "los-angeles" },
-  { label: "New York", slug: "new-york" },
-  { label: "Atlanta", slug: "atlanta" },
-  { label: "Chicago", slug: "chicago" },
-  { label: "Texas", slug: "texas" },
-  { label: "Seattle", slug: "seattle" },
-  { label: "San Francisco", slug: "san-francisco" },
-  { label: "Denver", slug: "denver" },
-  { label: "Austin", slug: "austin" },
-  { label: "Arizona", slug: "arizona" },
-  { label: "Portland", slug: "portland" },
+  { label: "Los Angeles", slug: "wedding-bands-los-angeles" },
+  { label: "New York", slug: "wedding-bands-new-york" },
+  { label: "Atlanta", slug: "wedding-bands-atlanta" },
+  { label: "Chicago", slug: "wedding-bands-chicago" },
+  { label: "Texas", slug: "wedding-bands-texas" },
+  { label: "Seattle", slug: "wedding-bands-seattle" },
+  { label: "San Francisco", slug: "wedding-bands-san-francisco" },
+  { label: "Denver", slug: "wedding-bands-denver" },
+  { label: "Austin", slug: "wedding-bands-austin" },
+  { label: "Arizona", slug: "wedding-bands-arizona" },
+  { label: "Portland", slug: "wedding-bands-portland" },
 ];
 
 // Footer social icons: white masks of the SVGs in public/storefront/contact/icons.

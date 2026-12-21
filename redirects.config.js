@@ -34,12 +34,59 @@ const REDIRECTED_REQUESTS = [
   ],
 ];
 
+// Pages whose address was changed to the URL slugs of the "Shop Wedding Band Meta Tags" sheet
+// (Meta Data tab, URL Slugs column). The old address, and the old store's /pages/<old>, each
+// go straight to the new one in a single hop.
+const RENAMED_PAGES = {
+  "ring-sizer-tool": "online-ring-sizer-tool",
+  "los-angeles": "wedding-bands-los-angeles",
+  "new-york": "wedding-bands-new-york",
+  "atlanta": "wedding-bands-atlanta",
+  "chicago": "wedding-bands-chicago",
+  "texas": "wedding-bands-texas",
+  "seattle": "wedding-bands-seattle",
+  "san-francisco": "wedding-bands-san-francisco",
+  "denver": "wedding-bands-denver",
+  "austin": "wedding-bands-austin",
+  "arizona": "wedding-bands-arizona",
+  "portland": "wedding-bands-portland",
+  "about-us": "about-shop-wedding-band",
+  "contact": "contact-us",
+  "appraisal": "wedding-band-appraisal",
+  "returns-shipping": "returns-and-shipping-policy",
+  "product-warranty": "wedding-band-warranty",
+  "diamond-size-chart-cushion": "cushion-cut-diamond-size-chart",
+  "diamond-size-chart-oval": "oval-cut-diamond-size-chart",
+  "diamond-size-chart-emerald": "emerald-cut-diamond-size-chart",
+  "diamond-size-chart-asscher": "asscher-cut-diamond-size-chart",
+  "diamonds-education": "diamond-education",
+  "diamond-shape": "diamond-shapes-guide",
+  "diamonds-cut": "diamond-cut-guide",
+  "diamond-certification": "diamond-certificate-guide",
+  "gold": "gold-jewelry-guide",
+  "silver": "silver-jewelry-guide",
+  "platinum": "platinum-jewelry-guide",
+  "jewelry": "jewelry-care-guide",
+};
+// Collection handles that were renamed the same way: /collections/<old> -> /collections/<new>.
+const RENAMED_COLLECTIONS = {
+  "new-arrivals": "new-arrival-wedding-bands",
+};
+
 // Shopify's "frontpage" collection was "all products": send it to the home page.
 // Every other collection keeps its handle, which is also its category slug here.
 function buildRedirects() {
   const rules = [];
 
   for (const has of REDIRECTED_REQUESTS) {
+    // Renamed pages go straight to their new address (before the generic rules below).
+    for (const [oldSlug, newSlug] of Object.entries(RENAMED_PAGES)) {
+      rules.push({ source: `/pages/${oldSlug}`, has, destination: `${ORIGIN}/${newSlug}`, statusCode: 301 });
+      rules.push({ source: `/${oldSlug}`, has, destination: `${ORIGIN}/${newSlug}`, statusCode: 301 });
+    }
+    for (const [oldHandle, newHandle] of Object.entries(RENAMED_COLLECTIONS)) {
+      rules.push({ source: `/collections/${oldHandle}`, has, destination: `${ORIGIN}/collections/${newHandle}`, statusCode: 301 });
+    }
     // Old CMS pages: /pages/<slug> -> /<slug>.
     rules.push({ source: "/pages/:slug", has, destination: `${ORIGIN}/:slug`, statusCode: 301 });
     rules.push({ source: "/collections/frontpage", has, destination: `${ORIGIN}/`, statusCode: 301 });
@@ -48,6 +95,13 @@ function buildRedirects() {
   }
 
   // Old links that reach the canonical host (or any other host serving this app) directly.
+  for (const [oldSlug, newSlug] of Object.entries(RENAMED_PAGES)) {
+    rules.push({ source: `/pages/${oldSlug}`, destination: `/${newSlug}`, statusCode: 301 });
+    rules.push({ source: `/${oldSlug}`, destination: `/${newSlug}`, statusCode: 301 });
+  }
+  for (const [oldHandle, newHandle] of Object.entries(RENAMED_COLLECTIONS)) {
+    rules.push({ source: `/collections/${oldHandle}`, destination: `/collections/${newHandle}`, statusCode: 301 });
+  }
   rules.push({ source: "/pages/:slug", destination: "/:slug", statusCode: 301 });
   rules.push({ source: "/collections/frontpage", destination: "/", statusCode: 301 });
   // The Wedding Bands landing page moved from /wedding-band to /wedding-bands.
@@ -60,4 +114,4 @@ function buildRedirects() {
   return rules;
 }
 
-module.exports = { buildRedirects, CANONICAL_HOST, BARE_HOST, OLD_HOSTS };
+module.exports = { buildRedirects, CANONICAL_HOST, BARE_HOST, OLD_HOSTS, RENAMED_PAGES, RENAMED_COLLECTIONS };

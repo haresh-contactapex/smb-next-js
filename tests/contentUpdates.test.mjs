@@ -29,7 +29,7 @@ test("pathOf strips the origin, query and trailing slash", () => {
 test("the home page content is brought up to date", () => {
   const { content, notes } = updateHomeContent(before());
   assert.equal(content.hero.buttonHref, "/wedding-bands");
-  assert.equal(content.story.buttonHref, "/about-us");
+  assert.equal(content.story.buttonHref, "/about-shop-wedding-band");
   assert.equal(content.collections[0].href, "/all-products");
   assert.equal(content.collections[1].src, COLLECTION_IMAGE_PAIRS[0].anniversary);
   assert.equal(content.collections[3].src, COLLECTION_IMAGE_PAIRS[0].classic);

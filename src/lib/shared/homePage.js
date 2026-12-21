@@ -73,7 +73,7 @@ export const DEFAULT_HOME_PAGE = {
       "shopweddingband.com is a division of My Bridal Ring focused on custom wedding bands for men and women. My Bridal Ring is a manufacturer based in the Los Angeles area for over 25 years. It is family owned and operated with over 60 years of combined experience from diamond manufacturing from rough diamonds to entire process of jewelry manufacturing.",
     heading: "Our Story",
     buttonLabel: "Shop Now",
-    buttonHref: "/about-us",
+    buttonHref: "/about-shop-wedding-band",
     imageSrc: "/storefront/wwb_top_banner.jpg",
     imageAlt: "Hand wearing stacked wedding bands",
   },
