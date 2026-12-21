@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS notifications_settings (
     id                           SMALLINT PRIMARY KEY CHECK (id = 1),
     low_stock_alert              BOOLEAN     NOT NULL DEFAULT true,
     new_customer_signup_alert    BOOLEAN     NOT NULL DEFAULT false,
-    notification_recipient_email VARCHAR(255) NOT NULL DEFAULT 'admin@shopmyband.com',
+    notification_recipient_email VARCHAR(255) NOT NULL DEFAULT 'admin@shopweddingband.com',
     enable_sms_notifications     BOOLEAN     NOT NULL DEFAULT false,
     enable_push_notifications    BOOLEAN     NOT NULL DEFAULT false,
     toast_timeout_seconds        SMALLINT    NOT NULL DEFAULT 3 CHECK (toast_timeout_seconds BETWEEN 1 AND 30),

@@ -319,7 +319,7 @@ export async function startCardPayment(input, customer) {
       amount: priced.total,
       currency: priced.currency,
       receiptEmail: priced.contact.email,
-      description: "shopmyband.com order",
+      description: "shopweddingband.com order",
       captureAutomatically: stripe.captureAutomatically,
       shipping: shippingCountry
         ? {

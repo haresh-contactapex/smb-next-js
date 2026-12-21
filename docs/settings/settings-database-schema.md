@@ -49,7 +49,7 @@ Backs the Settings → General page.
 | `store_name`        | `VARCHAR(150)` | NOT NULL, DEFAULT `'Shop Wedding Band'`    |                                                                 |
 | `logo_url`          | `TEXT`         | NULL                                  | "Logo" uploader; NULL when no file chosen                      |
 | `favicon_url`       | `TEXT`         | NULL                                  | "Favicon" uploader                                             |
-| `store_email`       | `VARCHAR(255)` | NOT NULL, DEFAULT `'hello@shopmyband.com'` | Validated client-side with `isValidEmail`                |
+| `store_email`       | `VARCHAR(255)` | NOT NULL, DEFAULT `'hello@shopweddingband.com'` | Validated client-side with `isValidEmail`                |
 | `phone`             | `VARCHAR(20)`  | NULL                                  |                                                                 |
 | `address`           | `VARCHAR(255)` | NULL                                  |                                                                 |
 | `country`           | `VARCHAR(100)` | NOT NULL, DEFAULT `'United States'`   |                                                                 |
@@ -286,7 +286,7 @@ Backs the Settings → Notifications page.
 | `id`                              | `SMALLINT`     | PK, CHECK (`id = 1`)             |       |
 | `low_stock_alert`                | `BOOLEAN`      | NOT NULL, DEFAULT `true`         |       |
 | `new_customer_signup_alert`      | `BOOLEAN`      | NOT NULL, DEFAULT `false`        |       |
-| `notification_recipient_email`   | `VARCHAR(255)` | NOT NULL, DEFAULT `'admin@shopmyband.com'` | Where the alerts above are sent |
+| `notification_recipient_email`   | `VARCHAR(255)` | NOT NULL, DEFAULT `'admin@shopweddingband.com'` | Where the alerts above are sent |
 | `enable_sms_notifications`       | `BOOLEAN`      | NOT NULL, DEFAULT `false`        |       |
 | `enable_push_notifications`      | `BOOLEAN`      | NOT NULL, DEFAULT `false`        |       |
 | `toast_timeout_seconds`          | `SMALLINT`     | NOT NULL, DEFAULT `3`, CHECK BETWEEN 1 AND 30 | How long admin toasts stay visible before auto-dismissing |

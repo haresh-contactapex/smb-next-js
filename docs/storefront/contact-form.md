@@ -30,10 +30,10 @@ migration.
 import ContactForm from "@/components/storefront/contact/ContactForm";
 
 <ContactForm />
-<ContactForm fallbackEmail="info@shopmyband.com" />
+<ContactForm fallbackEmail="info@shopweddingband.com" />
 ```
 
-`fallbackEmail` (default `info@shopmyband.com`) is the address offered when the
+`fallbackEmail` (default `info@shopweddingband.com`) is the address offered when the
 message could not be sent because of a server or network problem. The form fills
 the width of whatever contains it and is built for a column of about 400px; it
 works from 280px to 480px wide. It is light-only (it sets its own colors and has

@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS general_settings (
     store_name       VARCHAR(150) NOT NULL DEFAULT 'Shop Wedding Band',
     logo_url         TEXT,
     favicon_url      TEXT,
-    store_email      VARCHAR(255) NOT NULL DEFAULT 'hello@shopmyband.com',
+    store_email      VARCHAR(255) NOT NULL DEFAULT 'hello@shopweddingband.com',
     phone            VARCHAR(20),
     address          VARCHAR(255),
     country          VARCHAR(100) NOT NULL DEFAULT 'United States',
