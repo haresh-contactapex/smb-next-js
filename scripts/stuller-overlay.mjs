@@ -19,10 +19,16 @@
 // any, else that color's 14K photos. Platinum = the 14K White Gold shop price of the same band size + $650
 // (Stuller's platinum price is not used), with Stuller's platinum photos when there are any. The product-level
 // price becomes the lowest variant price.
-// Classic bands (EXACT_SIZE_CATEGORIES) are different: Stuller sells each band size as its own SKU with its own price, so
+// Classic and contemporary bands (EXACT_SIZE_CATEGORIES) are different: Stuller sells each band size as its own SKU with its own price, so
 // every size takes its own Stuller price (SizePrices, written by stuller-size-prices.mjs) x 1.5, with no borrowing from
-// another size and no oversize extra. A size Stuller does not sell keeps the price it has in the shop and is reported.
-// "colors" in an entry maps a shop Color value to a Stuller Metal where the names differ.
+// another size and no oversize extra. A size Stuller does not sell keeps the price it has in the shop and is reported (contemporary bands: size 5 takes the size 5.5 price, size 7 the size 7.5 price).
+// "colors" in an entry maps a shop Color value to a Stuller Metal where the names differ. "extra" ([{ metal, sku }]) adds
+// another Stuller SKU for a shop Color that has no row under the entry baseSku (the file must hold a row for that SKU).
+// Stuller's API has no discounted-price field (Price is the list price, DiscountPercent the deal percentage), so a size on a
+// deal is priced with its discount taken off (SizePrices, written with stuller-size-prices.mjs --deals) and its list price is
+// kept in SizeListPrices. For classic and contemporary bands a size whose list price is above the price used gets
+// variant_compare_at_price = list price x 1.5 (+ the same 18K / platinum extra), so the shop shows the old price struck out;
+// every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -32,7 +38,10 @@ const PLATINUM_EXTRA = 650;
 const OVERSIZE_FROM = 8;
 const OVERSIZE_STEP_PRICE = 75;
 // Categories whose Stuller bands have one SKU (and one price) per band size.
-export const EXACT_SIZE_CATEGORIES = new Set(["womens-classic-band"]);
+export const EXACT_SIZE_CATEGORIES = new Set(["womens-classic-band", "contemporary-metal-bands"]);
+// Of those, the categories where a band size Stuller does not price takes a neighbouring size price instead:
+// size 5 takes the size 5.5 price, size 7 the size 7.5 price.
+const NEIGHBOUR_SIZE = { "contemporary-metal-bands": { 5: "5.5", 7: "7.5" } };
 const norm = (s) => String(s || "").trim().toLowerCase();
 
 // Shop price of a 14K metal: Stuller's price x 1.5. 18K and platinum are priced from the 14K price of the same size.
@@ -74,6 +83,16 @@ export function stullerPriceAt(stullerRow, size) {
 export function stullerExactPriceAt(stullerRow, size) {
   const want = parseFloat(size);
   for (const part of String(stullerRow.SizePrices || "").split("|")) {
+    const [key, value] = part.split("=");
+    if (Number.isFinite(want) && parseFloat(key) === want && Number(value) > 0) return Number(value);
+  }
+  return null;
+}
+
+// Stuller's LIST price of one metal at exactly one band size (the SizeListPrices column), or null when the file has none.
+export function stullerExactListPriceAt(stullerRow, size) {
+  const want = parseFloat(size);
+  for (const part of String(stullerRow.SizeListPrices || "").split("|")) {
     const [key, value] = part.split("=");
     if (Number.isFinite(want) && parseFloat(key) === want && Number(value) > 0) return Number(value);
   }
@@ -181,6 +200,8 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     const byMetal = new Map();
     for (const s of getStullerRows(entry.category)) {
       if (s.BaseSku === entry.baseSku) byMetal.set(norm(s.Metal), s);
+      // "extra": more Stuller SKUs of the same product, each for one shop Color (a metal Stuller sells under its own SKU).
+      for (const x of entry.extra || []) if (s.BaseSku === x.sku) byMetal.set(norm(x.metal), s);
     }
     if (!byMetal.size) {
       report.push("!! " + handle + ": Stuller " + entry.baseSku + " not found in " + entry.category + ", copied unchanged");
@@ -191,11 +212,28 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     // The shop price (14K level) of one metal row at one band size; null when classic Stuller has no such size.
     const fourteenShopPrice = (stullerRow, size) => {
       if (exact) {
-        const p = stullerExactPriceAt(stullerRow, size);
+        let p = stullerExactPriceAt(stullerRow, size);
+        const neighbour = (NEIGHBOUR_SIZE[entry.category] || {})[parseFloat(size)];
+        if (p === null && neighbour) p = stullerExactPriceAt(stullerRow, neighbour);
         return p === null ? null : Math.round(shopPrice(p, stullerRow.Metal) * 100) / 100;
       }
       return Math.round((shopPrice(stullerPriceAt(stullerRow, stullerSize(size)), stullerRow.Metal) + oversizeExtra(size)) * 100) / 100;
     };
+    // The shop "was" price of one 14K metal row at one band size when that size is on a Stuller deal, else null.
+    const fourteenCompare = (stullerRow, size) => {
+      if (!exact) return null;
+      const neighbour = (NEIGHBOUR_SIZE[entry.category] || {})[parseFloat(size)];
+      const pick = (get) => {
+        let p = get(stullerRow, size);
+        if (p === null && neighbour) p = get(stullerRow, neighbour);
+        return p;
+      };
+      const used = pick(stullerExactPriceAt);
+      const list = pick(stullerExactListPriceAt);
+      if (used === null || list === null || !(list > used)) return null;
+      return Math.round(shopPrice(list, stullerRow.Metal) * 100) / 100;
+    };
+    const compareOf = new Map(); // variant row -> its compare-at price (number) or null
     const missingSizes = new Map(); // metal -> sizes Stuller does not sell
     const left = new Set();
     const perMetal = new Map(); // metal -> { n, price, photos }
@@ -205,6 +243,7 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       const metal = row.option1_value;
       let source = byMetal.get(norm(colorMap.get(norm(metal)) ?? metal));
       let price;
+      let compare = null;
       if (/^platinum$/i.test(String(metal || "").trim())) {
         // The price is set below from the 14K White Gold price; only the photos come from Stuller here.
         platinumRows.push({ row, photos: source ? photosOf(source) : [] });
@@ -215,9 +254,12 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       if (fourteen) {
         const base = fourteenShopPrice(fourteen, row.option2_value);
         price = base === null ? null : Math.round((base + EIGHTEEN_K_EXTRA) * 100) / 100;
+        const baseCompare = fourteenCompare(fourteen, row.option2_value);
+        compare = baseCompare === null ? null : Math.round((baseCompare + EIGHTEEN_K_EXTRA) * 100) / 100;
         source = source || fourteen;
       } else if (source) {
         price = fourteenShopPrice(source, row.option2_value);
+        compare = fourteenCompare(source, row.option2_value);
       } else {
         left.add(metal || "(no Color)");
         continue;
@@ -229,7 +271,13 @@ export function applyStuller(rows, entries, getStullerRows, options) {
         missingSizes.get(metal).push(row.option2_value);
         price = Number(row.variant_price);
       } else if (keepPrices) price = Number(row.variant_price);
-      else row.variant_price = price.toFixed(2);
+      else {
+        row.variant_price = price.toFixed(2);
+        if (exact) {
+          row.variant_compare_at_price = compare === null ? "" : compare.toFixed(2);
+          compareOf.set(row, compare);
+        }
+      }
       row.variant_image_url = photos[0] || row.variant_image_url || "";
       row.variant_gallery_urls = photos.join(";");
       changedVariants += 1;
@@ -243,9 +291,11 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     // Platinum = the 14K White Gold price of the same band size + $650 (whatever that price is now, whether it
     // came from Stuller or was left as is). Platinum photos come from Stuller's platinum when it has any.
     const whitePrice = new Map();
+    const whiteCompare = new Map();
     for (const row of productRows) {
       if (/^14K\s+White\s+Gold$/i.test(String(row.option1_value || "").trim())) {
         whitePrice.set(row.option2_value + "|" + row.option3_value, Number(row.variant_price));
+        whiteCompare.set(row.option2_value + "|" + row.option3_value, compareOf.get(row) ?? null);
       }
     }
     for (const { row, photos } of platinumRows) {
@@ -258,6 +308,10 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       const white = whitePrice.get(row.option2_value + "|" + row.option3_value);
       if (!keepPrices && Number.isFinite(white) && white > 0) {
         row.variant_price = (Math.round((white + PLATINUM_EXTRA) * 100) / 100).toFixed(2);
+        if (exact) {
+          const whiteWas = whiteCompare.get(row.option2_value + "|" + row.option3_value);
+          row.variant_compare_at_price = whiteWas ? (Math.round((whiteWas + PLATINUM_EXTRA) * 100) / 100).toFixed(2) : "";
+        }
         touched = true;
       } else if (!keepPrices) {
         left.add("Platinum (no 14K White Gold price)");

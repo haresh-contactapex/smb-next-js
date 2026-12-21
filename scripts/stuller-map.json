@@ -223,7 +223,13 @@
     "baseSku": "TAR52264:630:P",
     "colors": {
       "18K Rose Gold PVD and Black PVD": "Tungsten"
-    }
+    },
+    "extra": [
+      {
+        "metal": "18K Yellow Gold PVD and Black PVD",
+        "sku": "TAR52264:611:P"
+      }
+    ]
   },
   {
     "category": "contemporary-metal-bands",
@@ -231,7 +237,13 @@
     "baseSku": "TAR52263:630:P",
     "colors": {
       "18K Rose Gold PVD and Black PVD": "Tungsten"
-    }
+    },
+    "extra": [
+      {
+        "metal": "18K Yellow Gold PVD and Black PVD",
+        "sku": "TAR52263:611:P"
+      }
+    ]
   },
   {
     "category": "contemporary-metal-bands",

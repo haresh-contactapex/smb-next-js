@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') {
 const METALS = ['14KW', '14KY', '14KR', '18KW', '18KY', '18KR', 'PLAT'];
 const COLUMNS = [
     'BaseSku', 'Series', 'Metal', 'IsBase', 'SKU', 'Id', 'Description', 'ShortDescription',
-    'Status', 'Orderable', 'OnHand', 'Price', 'Currency', 'GramWeight',
+    'Status', 'Orderable', 'OnHand', 'Price', 'DiscountPercent', 'SalePrice', 'Currency', 'GramWeight',
     'MerchandisingCategory1', 'MerchandisingCategory2', 'MerchandisingCategory3', 'ImageUrls',
     'SizePrices',
 ];
@@ -172,6 +172,22 @@ function sizePrices($ch, $p, array &$cache)
     return $sizes;
 }
 
+/**
+ * Stuller's API has no discounted-price field: Price is always the list price and DiscountPercent says how much
+ * the Stuller web site takes off ("While supplies last" deals). SalePrice is what the web site shows
+ * (Price x (100 - DiscountPercent) / 100), or the plain Price when the SKU is not on a deal.
+ */
+function salePrice($p)
+{
+    $price = $p['Price']['Value'] ?? null;
+    if (!is_numeric($price)) {
+        return '';
+    }
+    $d = (float) ($p['DiscountPercent'] ?? 0);
+    $sale = ($d > 0 && $d < 100) ? round((float) $price * (100 - $d)) / 100 : (float) $price;
+    return number_format($sale, 2, '.', '');
+}
+
 function toRow($p, $baseSku, $series, $sizePrices = '')
 {
     $v = function ($x) {
@@ -181,6 +197,7 @@ function toRow($p, $baseSku, $series, $sizePrices = '')
         $baseSku, $series, el($p, 'Quality'), ($p['SKU'] === $baseSku ? 1 : 0), $p['SKU'], $v($p['Id'] ?? ''),
         trim($p['Description'] ?? ''), $v($p['ShortDescription'] ?? ''), $v($p['Status'] ?? ''),
         empty($p['Orderable']) ? 0 : 1, $v($p['OnHand'] ?? ''), $v($p['Price']['Value'] ?? ''),
+        (float) ($p['DiscountPercent'] ?? 0), salePrice($p),
         $v($p['Price']['CurrencyCode'] ?? ''), $v($p['GramWeight'] ?? ''),
         $v($p['MerchandisingCategory1'] ?? ''), $v($p['MerchandisingCategory2'] ?? ''),
         $v($p['MerchandisingCategory3'] ?? ''), imageUrls($p), $sizePrices,

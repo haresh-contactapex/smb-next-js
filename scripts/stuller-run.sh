@@ -15,12 +15,15 @@ for c in contemporary-metal-bands womens-anniversary-band womens-classic-band la
   if ! $PHP stuller_variants.php "config-$c.php" >> "$LOG" 2>&1; then
     echo "Stuller download failed for $c, using the previous Stuller data" | tee -a "$LOG"
     status=1
-  elif [ "$c" = "womens-classic-band" ]; then
-    # Classic bands: Stuller sells each size as its own SKU, so fill the real price of every size (needs
+  elif [ "$c" = "womens-classic-band" ] || [ "$c" = "contemporary-metal-bands" ]; then
+    # Classic and contemporary bands: Stuller sells each size as its own SKU, so fill the real price of every size (needs
     # ~/stuller-sync/.env.stuller with STULLER_USER and STULLER_PASS). If that fails the raw file is removed, so the
     # shop CSV step keeps the previous classic products.csv instead of building it with one price for every size.
     raw="raw/$c/products.csv"
-    if APP_DIR="$HOME/public_html" $NODE --no-warnings --env-file=.env.stuller stuller-size-prices.mjs "$raw" "$raw.sized" >> "$LOG" 2>&1; then
+    deals=""
+    # Contemporary bands take Stuller's deal price (what the Stuller web site shows) for a size on a deal.
+    [ "$c" = "contemporary-metal-bands" ] && deals="--deals"
+    if APP_DIR="$HOME/public_html" $NODE --no-warnings --env-file=.env.stuller stuller-size-prices.mjs "$raw" "$raw.sized" $deals >> "$LOG" 2>&1; then
       mv "$raw.sized" "$raw"
     else
       echo "Size prices failed for $c, keeping the previous shop CSV" | tee -a "$LOG"

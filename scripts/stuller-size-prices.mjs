@@ -1,13 +1,21 @@
-// Gives each 14K row of a Stuller raw file (the products.csv written by stuller_variants.php) its real price per band
-// size, for the categories whose bands Stuller sells as one SKU per size (womens-classic-band).
+// Gives each base-metal row (14K gold, titanium, cobalt, ...; not 18K or platinum, which are priced from 14K) of a Stuller raw file (the products.csv written by stuller_variants.php) its real price per band
+// size, for the categories whose bands Stuller sells as one SKU per size (womens-classic-band, contemporary-metal-bands).
 //
-//   node --env-file=.env.stuller.local scripts/stuller-size-prices.mjs <raw products.csv> [<out.csv>]
+//   node --env-file=.env.stuller.local scripts/stuller-size-prices.mjs <raw products.csv> [<out.csv>] [--deals]
 //
 // For a classic band Stuller has no sizing charge: every size is its own product ("5977:783:P" is size 5,
 // "5977:784:P" size 5.5, ...), with its own price. Some series put the size in the series name instead
 // (IR6.5, IR7, ...) and a size can sit at an odd SKU number (14K White 5977 size 9.5 is 5977:100:P). So the
 // sizes are found by description: the same text as the row's SKU, only the size changes. The result goes in the
 // SizePrices column ("5=549.87|5.5=562.09|..."); a size Stuller does not sell is left out of it.
+//
+// --deals: sizes on a Stuller deal take the discounted price the Stuller web site shows (used for contemporary bands).
+//
+// Stuller's API has no discounted-price field: Price is the list price and DiscountPercent the deal percentage. So
+// three columns are written for every row: SizePrices (the price the shop uses: list, or with --deals the discounted
+// price of a size on a deal), SizeListPrices (always the list price) and SizeSalePrices (always the price the
+// Stuller web site shows: discounted for a size on a deal, else the list price). The overlay turns a list price above
+// the used price into the shop's variant_compare_at_price.
 //
 // Environment: STULLER_USER, STULLER_PASS (Stuller API login), APP_DIR (folder whose node_modules hold papaparse;
 // default: this project).
@@ -99,29 +107,47 @@ export async function findSizePrices(post, sku) {
       const have = prices[size];
       if (have && have.sku === p.SKU) continue;
       if (have) duplicates.push(size + ": " + have.sku + " " + have.price + " / " + p.SKU + " " + price);
-      if (!have || price < have.price) prices[size] = { sku: p.SKU, price };
+      if (!have || price < have.price) prices[size] = { sku: p.SKU, price, discount: Number(p.DiscountPercent) > 0 ? Number(p.DiscountPercent) : 0 };
     }
   }
   return { prices, duplicates, root };
 }
 
-export const sizePricesText = (prices) =>
-  SIZES.filter((s) => prices[s]).map((s) => s + "=" + prices[s].price.toFixed(2)).join("|");
+// deals = true: a size on a Stuller deal (DiscountPercent > 0, the price the Stuller web site shows) is written with its
+// discount taken off (100 at 20% off -> 80.00); otherwise the list price is written.
+export const sizePricesText = (prices, deals = false) =>
+  SIZES.filter((s) => prices[s])
+    .map((s) => {
+      const { price, discount } = prices[s];
+      return s + "=" + (deals && discount > 0 ? Math.round(price * (100 - discount)) / 100 : price).toFixed(2);
+    })
+    .join("|");
+
+// "5=100.00|5.5=100.00|..." with Stuller's list price of every size.
+export const sizeListPricesText = (prices) => sizePricesText(prices, false);
+// The same with the price the Stuller web site shows: a size on a deal is discounted.
+export const sizeSalePricesText = (prices) => sizePricesText(prices, true);
 
 // Fills the SizePrices column of every 14K row of a raw Stuller file. Returns { fields, rows, report }.
-export async function fillSizePrices(post, fields, rows, log = () => {}) {
+export async function fillSizePrices(post, fields, rows, log = () => {}, { deals = false } = {}) {
   const report = [];
-  const outFields = fields.includes("SizePrices") ? fields : [...fields, "SizePrices"];
+  const outFields = [...fields];
+  for (const f of ["SizePrices", "SizeListPrices", "SizeSalePrices"]) if (!outFields.includes(f)) outFields.push(f);
   for (const row of rows) {
-    if (!/^14K/i.test(row.Metal || "")) {
+    if (/^(18K\s+(White|Yellow|Rose)\s+Gold|Platinum)$/i.test(String(row.Metal || "").trim())) {
       row.SizePrices = "";
+      row.SizeListPrices = "";
+      row.SizeSalePrices = "";
       continue;
     }
     const { prices, duplicates, root } = await findSizePrices(post, row.SKU);
-    row.SizePrices = sizePricesText(prices);
+    row.SizePrices = sizePricesText(prices, deals);
+    row.SizeListPrices = sizeListPricesText(prices);
+    row.SizeSalePrices = sizeSalePricesText(prices);
     const missing = SIZES.filter((s) => !prices[s]);
     const line = row.BaseSku + " | " + row.Metal + " | " + root + ": " + (SIZES.length - missing.length) + "/11 sizes" +
-      (missing.length ? ", missing " + missing.join(" ") : "") + (duplicates.length ? ", DUPLICATES " + duplicates.join("; ") : "");
+      (missing.length ? ", missing " + missing.join(" ") : "") + (duplicates.length ? ", DUPLICATES " + duplicates.join("; ") : "") +
+      (deals ? SIZES.filter((s) => prices[s] && prices[s].discount > 0).map((s) => ", deal " + s + " -" + prices[s].discount + "%").join("") : "");
     report.push(line);
     log(line);
   }
@@ -130,7 +156,9 @@ export async function fillSizePrices(post, fields, rows, log = () => {}) {
 
 // Command line ---------------------------------------------------------------------------------------------------
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [inFile, outFile] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const deals = args.includes("--deals");
+  const [inFile, outFile] = args.filter((a) => !a.startsWith("--"));
   if (!inFile) {
     console.error("Usage: node --env-file=.env.stuller.local scripts/stuller-size-prices.mjs <raw products.csv> [<out.csv>]");
     process.exit(1);
@@ -144,7 +172,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const Papa = require("papaparse");
   const parsed = Papa.parse(readFileSync(inFile, "utf8").replace(/^\uFEFF/, ""), { header: true, skipEmptyLines: true });
   const post = makeClient(process.env.STULLER_USER, process.env.STULLER_PASS);
-  const { fields, rows } = await fillSizePrices(post, parsed.meta.fields, parsed.data, console.log);
+  const { fields, rows } = await fillSizePrices(post, parsed.meta.fields, parsed.data, console.log, { deals });
   if (outFile) {
     writeFileSync(outFile, Papa.unparse({ fields, data: rows.map((r) => fields.map((f) => r[f] ?? "")) }, { newline: "\n" }), "utf8");
     console.log("Wrote " + rows.length + " rows to " + outFile);
