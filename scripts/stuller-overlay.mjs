@@ -21,7 +21,7 @@
 // price becomes the lowest variant price.
 // Classic and contemporary bands (EXACT_SIZE_CATEGORIES) are different: Stuller sells each band size as its own SKU with its own price, so
 // every size takes its own Stuller price (SizePrices, written by stuller-size-prices.mjs) x 1.5, with no borrowing from
-// another size and no oversize extra. A size Stuller does not sell keeps the price it has in the shop and is reported (contemporary bands: size 5 takes the size 5.5 price, size 7 the size 7.5 price).
+// another size and no oversize extra. A size Stuller does not sell keeps the price it has in the shop and is reported (contemporary bands: size 5 takes the size 5.5 price, size 7 the size 7.5 price, and any other size Stuller does not sell takes the nearest size it does sell, a tie going to the larger one).
 // "colors" in an entry maps a shop Color value to a Stuller Metal where the names differ. "extra" ([{ metal, sku }]) adds
 // another Stuller SKU for a shop Color that has no row under the entry baseSku (the file must hold a row for that SKU).
 // Stuller's API has no discounted-price field (Price is the list price, DiscountPercent the deal percentage), so a size on a
@@ -42,6 +42,9 @@ export const EXACT_SIZE_CATEGORIES = new Set(["womens-classic-band", "contempora
 // Of those, the categories where a band size Stuller does not price takes a neighbouring size price instead:
 // size 5 takes the size 5.5 price, size 7 the size 7.5 price.
 const NEIGHBOUR_SIZE = { "contemporary-metal-bands": { 5: "5.5", 7: "7.5" } };
+// Of those, the categories where a band size Stuller does not price (and that has no neighbour above, or whose neighbour is
+// not sold either) takes the price of the nearest band size Stuller does sell; two equally near sizes take the larger one.
+const NEAREST_SIZE_CATEGORIES = new Set(["contemporary-metal-bands"]);
 const norm = (s) => String(s || "").trim().toLowerCase();
 
 // Shop price of a 14K metal: Stuller's price x 1.5. 18K and platinum are priced from the 14K price of the same size.
@@ -97,6 +100,32 @@ export function stullerExactListPriceAt(stullerRow, size) {
     if (Number.isFinite(want) && parseFloat(key) === want && Number(value) > 0) return Number(value);
   }
   return null;
+}
+
+// The band sizes (numbers) that have a price in a Stuller row's SizePrices column.
+function soldSizes(stullerRow) {
+  const out = [];
+  for (const part of String(stullerRow.SizePrices || "").split("|")) {
+    const [key, value] = part.split("=");
+    const n = parseFloat(key);
+    if (Number.isFinite(n) && Number(value) > 0) out.push(n);
+  }
+  return out;
+}
+
+// The band size whose Stuller price a shop size takes: the size itself when Stuller sells it, else the category's neighbour
+// size (5 -> 5.5, 7 -> 7.5) when sold, else (nearest categories) the nearest sold size, a tie going to the larger one.
+// null when none applies (the shop then keeps its price).
+export function pricedSizeFor(category, stullerRow, size) {
+  if (stullerExactPriceAt(stullerRow, size) !== null) return size;
+  const neighbour = (NEIGHBOUR_SIZE[category] || {})[parseFloat(size)];
+  if (neighbour && stullerExactPriceAt(stullerRow, neighbour) !== null) return neighbour;
+  if (!NEAREST_SIZE_CATEGORIES.has(category)) return null;
+  const want = parseFloat(size);
+  const sold = soldSizes(stullerRow);
+  if (!Number.isFinite(want) || !sold.length) return null;
+  const best = sold.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) || (Math.abs(b - want) === Math.abs(a - want) && b > a) ? b : a));
+  return String(best);
 }
 
 const photosOf = (row) =>
@@ -212,9 +241,8 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     // The shop price (14K level) of one metal row at one band size; null when classic Stuller has no such size.
     const fourteenShopPrice = (stullerRow, size) => {
       if (exact) {
-        let p = stullerExactPriceAt(stullerRow, size);
-        const neighbour = (NEIGHBOUR_SIZE[entry.category] || {})[parseFloat(size)];
-        if (p === null && neighbour) p = stullerExactPriceAt(stullerRow, neighbour);
+        const at = pricedSizeFor(entry.category, stullerRow, size);
+        const p = at === null ? null : stullerExactPriceAt(stullerRow, at);
         return p === null ? null : Math.round(shopPrice(p, stullerRow.Metal) * 100) / 100;
       }
       return Math.round((shopPrice(stullerPriceAt(stullerRow, stullerSize(size)), stullerRow.Metal) + oversizeExtra(size)) * 100) / 100;
@@ -222,14 +250,10 @@ export function applyStuller(rows, entries, getStullerRows, options) {
     // The shop "was" price of one 14K metal row at one band size when that size is on a Stuller deal, else null.
     const fourteenCompare = (stullerRow, size) => {
       if (!exact) return null;
-      const neighbour = (NEIGHBOUR_SIZE[entry.category] || {})[parseFloat(size)];
-      const pick = (get) => {
-        let p = get(stullerRow, size);
-        if (p === null && neighbour) p = get(stullerRow, neighbour);
-        return p;
-      };
-      const used = pick(stullerExactPriceAt);
-      const list = pick(stullerExactListPriceAt);
+      const at = pricedSizeFor(entry.category, stullerRow, size);
+      if (at === null) return null;
+      const used = stullerExactPriceAt(stullerRow, at);
+      const list = stullerExactListPriceAt(stullerRow, at);
       if (used === null || list === null || !(list > used)) return null;
       return Math.round(shopPrice(list, stullerRow.Metal) * 100) / 100;
     };
