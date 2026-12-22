@@ -159,10 +159,11 @@ Key behavior worth calling out:
   `products.import`): the form sends `updateExisting=true`, and a product whose
   `handle` is already in the shop is updated by `src/lib/productImportUpdate.js`
   instead of failing as a duplicate. Written: title, variant price,
-  compare-at price (an empty cell clears it), variant photo and gallery, and the
-  product price (lowest variant price). Variants are matched by `variant_sku`;
+  compare-at price (an empty cell clears it), variant photo and gallery, the
+  product price (lowest variant price) and the product photos (`image_url`, in
+  that order; an empty cell keeps them). Variants are matched by `variant_sku`;
   none is added or removed, and stock, description, categories, tags, SEO,
-  status, product photos and URL are left alone. A product with no `handle` cell
+  status and URL are left alone. A product with no `handle` cell
   is never treated as existing. The summary adds `updated`, `unchanged` and
   `warnings`.
 - **Required columns**: `title`, `sku`, `price`. Optional columns cover the

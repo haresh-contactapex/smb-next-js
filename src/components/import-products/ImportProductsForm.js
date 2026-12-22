@@ -274,7 +274,7 @@ export default function ImportProductsForm() {
               <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">Update existing products</span>
               <span className="block text-xs text-slate-400">
                 A product with the same <span className="font-mono">handle</span> gets the file&apos;s title, variant prices,
-                compare-at prices and variant photos. Stock, description, categories and URL stay as they are.
+                compare-at prices, variant photos and product photos. Stock, description, categories and URL stay as they are.
               </span>
             </span>
           </label>

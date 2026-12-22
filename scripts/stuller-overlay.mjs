@@ -30,6 +30,8 @@
 // variant_compare_at_price = list price x 1.5 (+ the same 18K / platinum extra), so the shop shows the old price struck out;
 // every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
 // Every mapped category also takes its product title from Stuller (see stullerTitle).
+// The product's own photos (image_url, the first one is what the listing shows) become Stuller's photos of the first
+// metal that has any (see productPhotos); the shop photos they replace are not kept.
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -245,6 +247,15 @@ export function sortVariantRows(rows) {
   return out;
 }
 
+// The product's own photos: Stuller's photos of the first metal that has any (METAL_ORDER first, else the order of
+// the shop rows). null when Stuller has no photo, so the shop photos stay as they are.
+function productPhotos(productRows, byMetal, colorMap) {
+  const metals = [...new Set(productRows.map((r) => norm(colorMap.get(norm(r.option1_value)) ?? r.option1_value)))];
+  const ordered = [...METAL_ORDER.map(norm).filter((m) => metals.includes(m)), ...metals];
+  const found = ordered.map((m) => byMetal.get(m)).find((row) => row && photosOf(row).length);
+  return found ? [...new Set(photosOf(found))] : null;
+}
+
 export function applyStuller(rows, entries, getStullerRows, options) {
   const keepPrices = Boolean(options && options.keepPrices);
   const report = [];
@@ -395,6 +406,9 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       seen.max = Math.max(seen.max, price);
       perMetal.set(row.option1_value, seen);
     }
+
+    const main = productRows[0].image_url === undefined ? null : productPhotos(productRows, byMetal, colorMap);
+    if (main) productRows[0].image_url = main.join(";");
 
     // The product price is the lowest variant price (what the admin form does too).
     const prices = productRows.map((r) => Number(r.variant_price)).filter((n) => Number.isFinite(n) && n > 0);

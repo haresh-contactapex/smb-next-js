@@ -1,8 +1,9 @@
 // The "update existing products" half of the CSV import. A product whose handle is already in the shop
 // gets the values that come from the supplier (Stuller) written over it: title, variant price and
-// compare-at price, variant photo and gallery, and the product price (the lowest variant price).
-// Everything else (stock, SKUs, description, categories, tags, SEO, status, product photos, URL) is left
-// alone, and no variant is added or removed. updateProduct() is deliberately not used: it replaces every
+// compare-at price, variant photo and gallery, the product price (the lowest variant price) and the product
+// photos (image_url, in that order; an empty cell keeps them, videos are kept).
+// Everything else (stock, SKUs, description, categories, tags, SEO, status, URL) is left alone, and no
+// variant is added or removed. updateProduct() is deliberately not used: it replaces every
 // child row, which would give the variants new ids and reset whatever the file does not carry.
 
 import { sql, withTransaction } from "./db";
@@ -25,15 +26,22 @@ const sameMoney = (a, b) => (a === null || b === null ? a === b : Math.abs(Numbe
 const sameList = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
 
 // Reads and checks everything the group wants to change, so a bad row changes nothing at all.
+const list = (value) =>
+  text(value)
+    .split(";")
+    .map((url) => url.trim())
+    .filter((url) => url && !/^(blob|data):/i.test(url));
+
 function readChanges(rows) {
   const first = rows[0].row;
   const title = text(first.title);
   if (!title) throw new Error(`row ${rows[0].rowNumber}: title is required`);
   if (title.length > MAX_TITLE_LENGTH) throw new Error(`title must be ${MAX_TITLE_LENGTH} characters or fewer`);
 
+  const photos = list(first.image_url);
   const variantRows = rows.filter(({ row }) => text(row.option1_name));
   if (!variantRows.length) {
-    return { title, price: positivePrice(first.price, `row ${rows[0].rowNumber}: price`), variants: [] };
+    return { title, photos, price: positivePrice(first.price, `row ${rows[0].rowNumber}: price`), variants: [] };
   }
 
   const variants = variantRows.map(({ row, rowNumber }) => {
@@ -48,13 +56,31 @@ function readChanges(rows) {
           ? undefined
           : compareAt(row.variant_compare_at_price, `row ${rowNumber}: variant_compare_at_price`),
       image: text(row.variant_image_url),
-      gallery: text(row.variant_gallery_urls)
-        .split(";")
-        .map((url) => url.trim())
-        .filter(Boolean),
+      gallery: list(row.variant_gallery_urls),
     };
   });
-  return { title, price: null, variants };
+  return { title, photos, price: null, variants };
+}
+
+// Makes the product's images the file's list, in its order. Videos stay, after the images.
+async function replacePhotos(productId, photos) {
+  if (!photos.length) return false;
+  const media = await sql`SELECT id, type, url, name FROM product_media WHERE product_id = ${productId} ORDER BY position`;
+  const images = media.filter((m) => m.type === "image");
+  if (sameList(images.map((m) => m.url), photos)) return false;
+
+  const names = new Map(images.map((m) => [m.url, m.name]));
+  await sql`DELETE FROM product_media WHERE product_id = ${productId} AND type = 'image'`;
+  for (const [position, url] of photos.entries()) {
+    await sql`
+      INSERT INTO product_media (product_id, type, url, name, position)
+      VALUES (${productId}, 'image', ${url}, ${names.get(url) ?? null}, ${position})
+    `;
+  }
+  for (const [i, video] of media.filter((m) => m.type !== "image").entries()) {
+    await sql`UPDATE product_media SET position = ${photos.length + i} WHERE id = ${video.id}`;
+  }
+  return true;
 }
 
 // Updates the product that has this handle. Returns null when there is none (the caller then creates it),
@@ -108,6 +134,8 @@ export async function updateProductFromRows(handle, rows) {
       `;
       changed = true;
     }
+
+    if (await replacePhotos(product.id, changes.photos)) changed = true;
 
     let price = changes.price;
     if (current.length) {
