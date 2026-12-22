@@ -29,7 +29,7 @@
 // kept in SizeListPrices. For classic and contemporary bands a size whose list price is above the price used gets
 // variant_compare_at_price = list price x 1.5 (+ the same 18K / platinum extra), so the shop shows the old price struck out;
 // every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
-// Anniversary and classic bands also take their product title from Stuller (see stullerTitle).
+// Every mapped category also takes its product title from Stuller (see stullerTitle).
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -130,29 +130,41 @@ export function pricedSizeFor(category, stullerRow, size) {
 }
 
 // Categories whose product title in the shop CSV comes from Stuller.
-const STULLER_TITLE_CATEGORIES = new Set(["womens-anniversary-band", "womens-classic-band"]);
-
-// Group names that say too little to be a title; those products are named from the Description instead.
+const STULLER_TITLE_CATEGORIES = new Set([
+  "womens-anniversary-band", "womens-classic-band", "lab-grown-diamond-wedding-bands", "contemporary-metal-bands",
+]);
+// Group names that say too little to be a title (or that several products share); those are named from the Description.
 const GENERIC_GROUP_NAMES = new Set(["anniversary band", "flat band"]);
+const LAB_GENERIC_GROUP_NAMES = new Set(["anniversary band", "contour band", "three-stone sculptural anniversary band"]);
 
-// The product title of one Stuller row: its GroupDescription ("Paisley Anniversary Band"). When that is only
-// "Anniversary Band" or "Flat Band", the Description without metal, carat weight and size ("5 mm Flat Band",
-// "Natural Diamond Scattered Anniversary Band"),
-// and if that says nothing about the style either, the stone shape from ShortDescription is added ("Natural Diamond
-// Straight Baguette Anniversary Band"). null when the file has no GroupDescription (the shop title is then kept).
-export function stullerTitle(stullerRow) {
+// The product title of one Stuller row: its GroupDescription ("Paisley Anniversary Band"), except that
+// - contemporary bands put the metal and width in front ("Titanium 6 mm Comfort-Fit European-Style Band");
+// - "Anniversary Band" or "Flat Band" becomes the Description without metal, carat weight and size ("5 mm Flat Band",
+//   "Natural Diamond Scattered Anniversary Band"), plus the stone shape if that still says nothing about the style;
+// - lab-grown bands with a shared group name keep the carat weight and take the stone shape
+//   ("1/4 CTW Lab-Grown Diamond Marquise Anniversary Band").
+// null when the file has no GroupDescription (the shop title is then kept).
+export function stullerTitle(stullerRow, category) {
   const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
   const group = clean(stullerRow.GroupDescription);
   if (!group) return null;
-  if (!GENERIC_GROUP_NAMES.has(norm(group))) return group;
-  let title = clean(stullerRow.Description)
-    .replace(/^(10K|14K|18K)\s+(White|Yellow|Rose)\s+Gold\s+|^Platinum\s+/i, "")
-    .replace(/^[\d\/ .-]*\s*CTW\s+/i, "")
-    .replace(/\s+Size\s+[\d.]+$/i, "");
-  if (norm(title) === "natural diamond anniversary band") {
-    // "689066 / Band / Set / 14K White Gold / Natural Diamond / Straight Baguette / 2.3 X 1.2 Mm / ..."
-    const shape = clean(String(stullerRow.ShortDescription || "").split(" / ")[5]);
-    if (shape && norm(shape) !== "round") title = title.replace(/^Natural Diamond /i, (m) => m + shape + " ");
+  const description = clean(stullerRow.Description);
+  if (category === "contemporary-metal-bands") {
+    const metal = /\b(Titanium|Zirconium|Cobalt|Tungsten)\b/i.exec(description)?.[1];
+    const width = /([\d.]+) mm\b/i.exec(description)?.[1];
+    return [metal, width && width + " mm", group].filter(Boolean).join(" ");
+  }
+  const lab = category === "lab-grown-diamond-wedding-bands";
+  // Lab-grown titles always say so, to keep them apart from the natural diamond bands of the same group name.
+  if (!(lab ? LAB_GENERIC_GROUP_NAMES : GENERIC_GROUP_NAMES).has(norm(group))) return lab ? "Lab-Grown " + group : group;
+  let title = description.replace(/^(10K|14K|18K)\s+(White|Yellow|Rose)\s+Gold\s+|^Platinum\s+/i, "");
+  if (!lab) title = title.replace(/^[\d\/ .-]*\s*CTW\s+/i, "").replace(/\s+Size\s+[\d.]+$/i, "");
+  // "... / Natural Diamond / Straight Baguette / 2.3 X 1.2 Mm / ...": the shape follows the stone type.
+  const parts = String(stullerRow.ShortDescription || "").split(" / ").map(clean);
+  const stone = parts.findIndex((p) => /^(Natural|Lab-Grown) Diamond$/i.test(p));
+  const shape = stone < 0 ? "" : parts[stone + 1];
+  if (shape && norm(shape) !== "round" && (lab || norm(title) === "natural diamond anniversary band")) {
+    title = title.replace(/(Natural|Lab-Grown) Diamond /i, (m) => m + shape + " ");
   }
   return title || null;
 }
@@ -268,7 +280,7 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       continue;
     }
 
-    const title = base && STULLER_TITLE_CATEGORIES.has(entry.category) ? stullerTitle(base) : null;
+    const title = base && STULLER_TITLE_CATEGORIES.has(entry.category) ? stullerTitle(base, entry.category) : null;
     if (title && productRows[0].title !== undefined) productRows[0].title = title;
 
     const exact = EXACT_SIZE_CATEGORIES.has(entry.category);
