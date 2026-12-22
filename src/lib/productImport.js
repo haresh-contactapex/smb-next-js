@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import { createProduct } from "./products";
+import { updateProductFromRows } from "./productImportUpdate";
 import { slugify } from "./shared/slug";
 
 // Guards against a pathological upload turning into thousands of sequential
@@ -318,7 +319,9 @@ function mapGroupToProductPayload(group, extraCategoryPath) {
 // is its own simple, single-SKU product. `categoryPath` (optional) assigns a
 // category-wise import's chosen category to every product in the file, on
 // top of any category the row itself specifies.
-export async function importProductsFromCsv(csvText, { categoryPath } = {}) {
+// With `updateExisting`, a product whose handle is already in the shop is updated instead of failing as a
+// duplicate (only the fields listed in productImportUpdate.js).
+export async function importProductsFromCsv(csvText, { categoryPath, updateExisting = false } = {}) {
   const rows = parseProductCsv(csvText);
 
   if (!rows.length) {
@@ -330,11 +333,22 @@ export async function importProductsFromCsv(csvText, { categoryPath } = {}) {
 
   const groups = groupRowsByProduct(rows);
   const summary = { created: 0, failed: [] };
+  if (updateExisting) Object.assign(summary, { updated: 0, unchanged: 0, warnings: [] });
 
   for (const group of groups) {
     const firstRow = group.rows[0].row;
     const firstRowNumber = group.rows[0].rowNumber;
     try {
+      // Only an explicit handle identifies an existing product; a title that changed would not.
+      const handle = updateExisting && String(firstRow.handle || "").trim() ? slugify(firstRow.handle) : "";
+      const existing = handle ? await updateProductFromRows(handle, group.rows) : null;
+      if (existing) {
+        summary[existing.changed ? "updated" : "unchanged"] += 1;
+        if (existing.unknownSkus.length) {
+          summary.warnings.push(`${handle}: ${existing.unknownSkus.length} variant(s) in the file are not in the shop and were skipped`);
+        }
+        continue;
+      }
       const payload = mapGroupToProductPayload(group, categoryPath);
       await createProduct(payload);
       summary.created += 1;

@@ -36,6 +36,7 @@ export default function ImportProductsForm() {
   const [toast, setToast] = useState({ message: "", visible: false, variant: "success" });
   const [categories, setCategories] = useState([]);
   const [categoryId, setCategoryId] = useState("");
+  const [updateExisting, setUpdateExisting] = useState(false);
 
   const fileInputRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -112,16 +113,18 @@ export default function ImportProductsForm() {
       const formData = new FormData();
       formData.append("file", file);
       if (categoryId) formData.append("categoryId", categoryId);
+      if (updateExisting) formData.append("updateExisting", "true");
       const res = await fetch("/api/products/import", { method: "POST", body: formData });
       const json = await res.json();
       if (!json.success) throw new Error(json.error || "Failed to import products");
 
       setResult(json.data);
-      const { created, failed } = json.data;
+      const { created, updated, failed } = json.data;
+      const done = `Imported ${created} product${created === 1 ? "" : "s"}${updated === undefined ? "" : `, updated ${updated}`}`;
       if (failed.length === 0) {
-        showToast(`Imported ${created} product${created === 1 ? "" : "s"}`);
+        showToast(done);
       } else {
-        showToast(`Imported ${created} product${created === 1 ? "" : "s"}, ${failed.length} row(s) failed`, "error");
+        showToast(`${done}, ${failed.length} product(s) failed`, "error");
       }
     } catch (error) {
       showToast(error.message, "error");
@@ -259,6 +262,23 @@ export default function ImportProductsForm() {
             </div>
           )}
 
+          <label className="flex items-start gap-2.5 mt-4 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={updateExisting}
+              disabled={importing}
+              onChange={(e) => setUpdateExisting(e.target.checked)}
+              className="mt-0.5 w-4 h-4 accent-primary-500 dark:accent-accent-500"
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">Update existing products</span>
+              <span className="block text-xs text-slate-400">
+                A product with the same <span className="font-mono">handle</span> gets the file&apos;s title, variant prices,
+                compare-at prices and variant photos. Stock, description, categories and URL stay as they are.
+              </span>
+            </span>
+          </label>
+
           <div className="flex justify-end mt-4">
             <button
               type="button"
@@ -288,6 +308,17 @@ export default function ImportProductsForm() {
               <Icon name="check-circle" className="w-4 h-4" />
               {result.created} product{result.created === 1 ? "" : "s"} imported
             </div>
+
+            {result.updated !== undefined && (
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">
+                {result.updated} updated, {result.unchanged} already up to date
+              </p>
+            )}
+            {result.warnings?.map((warning) => (
+              <p key={warning} className="text-xs text-slate-500 dark:text-slate-400">
+                {warning}
+              </p>
+            ))}
 
             {result.failed.length > 0 && (
               <>

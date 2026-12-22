@@ -155,6 +155,16 @@ Key behavior worth calling out:
   required field, non-numeric price, invalid status/weight unit) and DB
   errors (duplicate handle) are both caught per product and reported in
   `failed[]`, so a 500-row file with 3 bad products still creates the rest.
+- **Update existing products** (off by default; needs `products.edit` as well as
+  `products.import`): the form sends `updateExisting=true`, and a product whose
+  `handle` is already in the shop is updated by `src/lib/productImportUpdate.js`
+  instead of failing as a duplicate. Written: title, variant price,
+  compare-at price (an empty cell clears it), variant photo and gallery, and the
+  product price (lowest variant price). Variants are matched by `variant_sku`;
+  none is added or removed, and stock, description, categories, tags, SEO,
+  status, product photos and URL are left alone. A product with no `handle` cell
+  is never treated as existing. The summary adds `updated`, `unchanged` and
+  `warnings`.
 - **Required columns**: `title`, `sku`, `price`. Optional columns cover the
   same fields as the Add Product form — see `src/components/import-products/helpers.js`
   for the exact list and `src/lib/productImport.js` for validation rules.

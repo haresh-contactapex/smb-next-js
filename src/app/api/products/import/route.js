@@ -17,6 +17,12 @@ export async function POST(request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file");
+    const updateExisting = formData.get("updateExisting") === "true";
+    if (updateExisting) {
+      // Overwriting titles and prices of existing products is an edit, not just an import.
+      const edit = await requireStaffPermission("products.edit");
+      if (!edit.ok) return permissionDeniedResponse(edit);
+    }
 
     if (!file || typeof file === "string") {
       return fail("No file provided", 400);
@@ -39,7 +45,7 @@ export async function POST(request) {
     }
 
     const csvText = await file.text();
-    const data = await importProductsFromCsv(csvText, { categoryPath });
+    const data = await importProductsFromCsv(csvText, { categoryPath, updateExisting });
     await logAdminActivity({
       actor: auth.user,
       action: "product.imported",
