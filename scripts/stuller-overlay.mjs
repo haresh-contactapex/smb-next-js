@@ -29,6 +29,7 @@
 // kept in SizeListPrices. For classic and contemporary bands a size whose list price is above the price used gets
 // variant_compare_at_price = list price x 1.5 (+ the same 18K / platinum extra), so the shop shows the old price struck out;
 // every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
+// Anniversary bands also take their product title from Stuller (see stullerTitle).
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -126,6 +127,29 @@ export function pricedSizeFor(category, stullerRow, size) {
   if (!Number.isFinite(want) || !sold.length) return null;
   const best = sold.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) || (Math.abs(b - want) === Math.abs(a - want) && b > a) ? b : a));
   return String(best);
+}
+
+// Categories whose product title in the shop CSV comes from Stuller.
+const STULLER_TITLE_CATEGORIES = new Set(["womens-anniversary-band"]);
+
+// The product title of one Stuller row: its GroupDescription ("Paisley Anniversary Band"). When that is only
+// "Anniversary Band", the Description without metal and carat weight ("Natural Diamond Scattered Anniversary Band"),
+// and if that says nothing about the style either, the stone shape from ShortDescription is added ("Natural Diamond
+// Straight Baguette Anniversary Band"). null when the file has no GroupDescription (the shop title is then kept).
+export function stullerTitle(stullerRow) {
+  const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  const group = clean(stullerRow.GroupDescription);
+  if (!group) return null;
+  if (norm(group) !== "anniversary band") return group;
+  let title = clean(stullerRow.Description)
+    .replace(/^(10K|14K|18K)\s+(White|Yellow|Rose)\s+Gold\s+|^Platinum\s+/i, "")
+    .replace(/^[\d\/ .-]*\s*CTW\s+/i, "");
+  if (norm(title) === "natural diamond anniversary band") {
+    // "689066 / Band / Set / 14K White Gold / Natural Diamond / Straight Baguette / 2.3 X 1.2 Mm / ..."
+    const shape = clean(String(stullerRow.ShortDescription || "").split(" / ")[5]);
+    if (shape && norm(shape) !== "round") title = title.replace(/^Natural Diamond /i, (m) => m + shape + " ");
+  }
+  return title || null;
 }
 
 const photosOf = (row) =>
@@ -227,7 +251,9 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       continue;
     }
     const byMetal = new Map();
+    let base = null; // the row of the entry's own SKU, which names the product
     for (const s of getStullerRows(entry.category)) {
+      if (s.SKU === entry.baseSku && s.BaseSku === entry.baseSku) base = s;
       if (s.BaseSku === entry.baseSku) byMetal.set(norm(s.Metal), s);
       // "extra": more Stuller SKUs of the same product, each for one shop Color (a metal Stuller sells under its own SKU).
       for (const x of entry.extra || []) if (s.BaseSku === x.sku) byMetal.set(norm(x.metal), s);
@@ -236,6 +262,9 @@ export function applyStuller(rows, entries, getStullerRows, options) {
       report.push("!! " + handle + ": Stuller " + entry.baseSku + " not found in " + entry.category + ", copied unchanged");
       continue;
     }
+
+    const title = base && STULLER_TITLE_CATEGORIES.has(entry.category) ? stullerTitle(base) : null;
+    if (title && productRows[0].title !== undefined) productRows[0].title = title;
 
     const exact = EXACT_SIZE_CATEGORIES.has(entry.category);
     // The shop price (14K level) of one metal row at one band size; null when classic Stuller has no such size.

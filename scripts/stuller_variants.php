@@ -21,7 +21,7 @@ const COLUMNS = [
     'BaseSku', 'Series', 'Metal', 'IsBase', 'SKU', 'Id', 'Description', 'ShortDescription',
     'Status', 'Orderable', 'OnHand', 'Price', 'DiscountPercent', 'SalePrice', 'Currency', 'GramWeight',
     'MerchandisingCategory1', 'MerchandisingCategory2', 'MerchandisingCategory3', 'ImageUrls',
-    'SizePrices',
+    'SizePrices', 'GroupDescription',
 ];
 // Band sizes the shop sells. For every metal except 18K and platinum (priced from 14K in the shop) the
 // configureproduct endpoint is asked for the total price at each of these sizes; the answers go into the
@@ -200,7 +200,7 @@ function toRow($p, $baseSku, $series, $sizePrices = '')
         (float) ($p['DiscountPercent'] ?? 0), salePrice($p),
         $v($p['Price']['CurrencyCode'] ?? ''), $v($p['GramWeight'] ?? ''),
         $v($p['MerchandisingCategory1'] ?? ''), $v($p['MerchandisingCategory2'] ?? ''),
-        $v($p['MerchandisingCategory3'] ?? ''), imageUrls($p), $sizePrices,
+        $v($p['MerchandisingCategory3'] ?? ''), imageUrls($p), $sizePrices, $v($p['GroupDescription'] ?? ''),
     ];
 }
 
