@@ -1,5 +1,7 @@
 "use client";
 
+import { MAX_SEO_DESCRIPTION_LENGTH } from "@/lib/shared/product";
+
 export default function SeoSection({ seoTitle, seoDescription, previewTitle, previewHandle, previewDesc, onFieldChange }) {
   return (
     <section className="bg-white dark:bg-darksurface border border-slate-200 dark:border-white/5 rounded-2xl shadow-card p-5">
@@ -33,7 +35,7 @@ export default function SeoSection({ seoTitle, seoDescription, previewTitle, pre
             <label className="field-label mb-0" htmlFor="f-seo-desc">
               SEO description
             </label>
-            <span className="text-[11px] text-slate-400">{seoDescription.length} / 160</span>
+            <span className="text-[11px] text-slate-400">{seoDescription.length} / {MAX_SEO_DESCRIPTION_LENGTH}</span>
           </div>
           <textarea
             id="f-seo-desc"

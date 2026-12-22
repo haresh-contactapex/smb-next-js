@@ -1,4 +1,5 @@
 import Icon from "@/components/admin-panel/Icon";
+import { MAX_SEO_DESCRIPTION_LENGTH } from "@/lib/shared/product";
 
 export default function SeoSection({
   seoTitle,
@@ -50,10 +51,11 @@ export default function SeoSection({
             <label className="text-[12px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Meta Description
             </label>
-            <span className="text-[11px] text-slate-400">{seoDescription.length} of 160 characters used</span>
+            <span className="text-[11px] text-slate-400">{seoDescription.length} of {MAX_SEO_DESCRIPTION_LENGTH} characters used</span>
           </div>
           <textarea
             rows={3}
+            maxLength={MAX_SEO_DESCRIPTION_LENGTH}
             value={seoDescription}
             onChange={(e) => onSeoDescriptionChange(e.target.value)}
             placeholder="Summarize the content of this category for search engines"

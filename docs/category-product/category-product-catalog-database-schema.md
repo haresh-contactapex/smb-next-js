@@ -46,7 +46,7 @@ Backs the Categories listing page and the Add Category form.
 | `theme_template`   | `VARCHAR(20)`  | NOT NULL, DEFAULT `'default'`, CHECK IN (`default`, `featured`, `grid`) | "Theme Template" select                            |
 | `is_visible`       | `BOOLEAN`      | NOT NULL, DEFAULT `true`                                   | Shown as "Visible"/"Hidden" badge on the listing   |
 | `seo_title`        | `VARCHAR(70)`  | NULL                                                       | "Page Title" (SEO)                                 |
-| `seo_description`  | `VARCHAR(160)` | NULL                                                       | "Meta Description" (SEO)                           |
+| `seo_description`  | `VARCHAR(255)` | NULL                                                       | "Meta Description" (SEO); app limit 180 (widened by `seo-description-length-only.sql`) |
 | `created_at`       | `TIMESTAMPTZ`  | NOT NULL, DEFAULT `now()`                                  |                                                     |
 | `updated_at`       | `TIMESTAMPTZ`  | NOT NULL, DEFAULT `now()`                                  |                                                     |
 
@@ -83,7 +83,7 @@ top-level pricing/inventory/shipping plus an optional `variants[]` array).
 | `weight_unit`         | `VARCHAR(5)`    | NOT NULL, DEFAULT `'kg'`, CHECK IN (`kg`, `g`, `lb`, `oz`)     |                                                |
 | `hs_code`             | `VARCHAR(20)`   | NULL                                                          | Harmonized System code (customs)              |
 | `seo_title`           | `VARCHAR(70)`   | NULL                                                          |                                                |
-| `seo_description`     | `VARCHAR(160)`  | NULL                                                          |                                                |
+| `seo_description`     | `VARCHAR(255)`  | NULL                                                          | App limit 180 (widened by `seo-description-length-only.sql`) |
 | `engraving_mode`      | `VARCHAR(10)`   | NOT NULL, DEFAULT `'inherit'`, CHECK IN (`inherit`, `enabled`, `disabled`) | This product's own engraving setting. `inherit` follows the engraving categories, the other two override them. See [engraving](../engraving/engraving.md) |
 | `created_at`          | `TIMESTAMPTZ`   | NOT NULL, DEFAULT `now()`                                     |                                                |
 | `updated_at`          | `TIMESTAMPTZ`   | NOT NULL, DEFAULT `now()`                                     |                                                |

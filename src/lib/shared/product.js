@@ -14,7 +14,7 @@ export const MAX_HANDLE_LENGTH = 255;
 export const MAX_PRODUCT_TYPE_LENGTH = 100;
 export const MAX_SKU_LENGTH = 100;
 export const MAX_SEO_TITLE_LENGTH = 70;
-export const MAX_SEO_DESCRIPTION_LENGTH = 160;
+export const MAX_SEO_DESCRIPTION_LENGTH = 180;
 export const MAX_VARIANTS = 1000;
 
 // DECIMAL(12, 2) money columns and DECIMAL(10, 3) weights hold fewer than these.

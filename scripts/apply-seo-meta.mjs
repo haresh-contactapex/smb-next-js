@@ -43,7 +43,7 @@ let changed = 0;
 let same = 0;
 const missing = [];
 const tooLong = [];
-const CATEGORY_SEO_DESCRIPTION_MAX = 160; // categories.seo_description is VARCHAR(160)
+const CATEGORY_SEO_DESCRIPTION_MAX = 180; // categories.seo_description is VARCHAR(255); the app limit is 180
 for (const entry of ENTRIES) {
   const isCollection = entry.path.startsWith(COLLECTION_PREFIX);
   const slug = isCollection ? entry.path.slice(COLLECTION_PREFIX.length) : entry.path.replace(/^\//, "");

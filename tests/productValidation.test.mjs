@@ -67,7 +67,7 @@ test("shipping: weight is a bounded number and the unit is a known one", () => {
 
 test("text fields respect their column widths", () => {
   assert.ok(fieldsOf(validProduct({ seo: { title: "x".repeat(71) } })).includes("seo_title"));
-  assert.ok(fieldsOf(validProduct({ seo: { description: "x".repeat(161) } })).includes("seo_description"));
+  assert.ok(fieldsOf(validProduct({ seo: { description: "x".repeat(181) } })).includes("seo_description"));
   assert.ok(fieldsOf(validProduct({ inventory: { sku: "x".repeat(101) } })).includes("sku"));
   assert.ok(fieldsOf(validProduct({ product_type: "x".repeat(101) })).includes("product_type"));
 });

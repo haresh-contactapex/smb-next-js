@@ -411,7 +411,7 @@ export default function AddProductForm({ productId }) {
   const seoPreviewTitle = product.seo.title || product.title || "Product title";
   const seoPreviewHandle = product.handle || "handle";
   const seoPreviewDesc =
-    product.seo.description || stripHtml(product.body_html).slice(0, 160) || "Product description will appear here.";
+    product.seo.description || stripHtml(product.body_html).slice(0, 180) || "Product description will appear here.";
 
   if (loading) {
     return <div className="py-16 text-center text-sm text-slate-400">Loading product…</div>;

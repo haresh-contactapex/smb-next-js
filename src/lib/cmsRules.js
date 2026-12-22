@@ -14,7 +14,7 @@ export const CMS_POSITION_MAX = 9999;
 
 // Search engines show about this much; the form counts against it as guidance.
 export const CMS_SEO_TITLE_ADVICE = 70;
-export const CMS_SEO_DESCRIPTION_ADVICE = 160;
+export const CMS_SEO_DESCRIPTION_ADVICE = 180;
 
 export const CMS_STATUSES = [
   { value: "published", label: "Published" },
