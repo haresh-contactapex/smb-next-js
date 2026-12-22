@@ -86,3 +86,19 @@ test("input that is not an object is reported field by field instead of throwing
     assert.ok(Object.keys(errors).length > 0);
   }
 });
+
+test("the search engine title and description are optional, trimmed and capped at 180 characters", () => {
+  const input = clone();
+  input.seoTitle = "  A   title ";
+  input.seoDescription = "x".repeat(180);
+  const ok = normalizeHomePage(input);
+  assert.deepEqual(ok.errors, {});
+  assert.equal(ok.content.seoTitle, "A title");
+
+  input.seoDescription = "x".repeat(181);
+  assert.match(normalizeHomePage(input).errors.seoDescription, /180 characters/);
+
+  input.seoTitle = "";
+  input.seoDescription = "";
+  assert.deepEqual(normalizeHomePage(input).errors, {});
+});

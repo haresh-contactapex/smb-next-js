@@ -12,11 +12,11 @@ import { siteSchema } from "@/lib/shared/structuredData";
 // read the live catalog, so never prerender at build time.
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: { absolute: "Shop Wedding Band - Wedding Bands in Diamond, Gold and Platinum" },
-  description:
-    "Shop Wedding Band offers wedding bands, anniversary rings and eternity bands for men and women in diamond, gold, platinum and titanium. Find your perfect ring today.",
-};
+// The title and meta description are edited in the admin panel (CMS -> Home Page -> Search engine listing).
+export async function generateMetadata() {
+  const { seoTitle, seoDescription } = await getHomePageContent();
+  return { title: { absolute: seoTitle }, description: seoDescription };
+}
 
 const DISPLAY = { fontFamily: "var(--font-display), serif" };
 
@@ -55,7 +55,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {schemaCtx && <JsonLd data={siteSchema(schemaCtx, { description: metadata.description })} />}
+      {schemaCtx && <JsonLd data={siteSchema(schemaCtx, { description: content.seoDescription })} />}
       {/* Hero: text on the left; on large screens the photos fill the right 40% edge to edge. */}
       <section className="relative overflow-hidden fade-in-up lg:h-[clamp(420px,49.5vw,760px)]">
         <div className="px-4 sm:px-8 pt-10 pb-8 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[56%] lg:items-center lg:pl-[7.4vw] lg:pr-[3vw] lg:py-0">

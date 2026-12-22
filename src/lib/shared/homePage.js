@@ -3,6 +3,12 @@
 // plus the content the home page shows until staff have saved their own.
 // See docs/storefront/home-page.md.
 
+import { MAX_SEO_DESCRIPTION_LENGTH } from "./product";
+
+// The search-engine title and description (<title> and meta description) of the home page.
+// Blank means "use the launch text" (see getHomePageForAdmin).
+export const SEO_TITLE_MAX = 200;
+
 export const ASSURANCE_ICONS = [
   { value: "diamond", label: "Certificate" },
   { value: "truck", label: "Shipping box" },
@@ -21,6 +27,9 @@ export const LIMITS = {
 };
 
 export const DEFAULT_HOME_PAGE = {
+  seoTitle: "Shop Wedding Band - Wedding Bands in Diamond, Gold and Platinum",
+  seoDescription:
+    "Shop Wedding Band offers wedding bands, anniversary rings and eternity bands for men and women in diamond, gold, platinum and titanium. Find your perfect ring today.",
   hero: {
     titleLead: "A Lifetime of",
     titleAccent: "love.",
@@ -143,6 +152,12 @@ export function normalizeHomePage(input) {
   const story = source.story && typeof source.story === "object" ? source.story : {};
 
   const content = {
+    seoTitle: field("seoTitle", source.seoTitle, { label: "SEO title", max: SEO_TITLE_MAX, required: false }),
+    seoDescription: field("seoDescription", source.seoDescription, {
+      label: "SEO description",
+      max: MAX_SEO_DESCRIPTION_LENGTH,
+      required: false,
+    }),
     hero: {
       titleLead: field("hero.titleLead", hero.titleLead, { label: "Headline start", max: 80, required: false }),
       titleAccent: field("hero.titleAccent", hero.titleAccent, { label: "Highlighted word", max: 40, required: false }),

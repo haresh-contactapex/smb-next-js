@@ -10,6 +10,7 @@ import SectionCard from "@/components/settings-shared/SectionCard";
 import TextAreaField from "@/components/settings-shared/TextAreaField";
 import TextField from "@/components/settings-shared/TextField";
 import { ASSURANCE_ICONS, LIMITS, normalizeHomePage } from "@/lib/shared/homePage";
+import { MAX_SEO_DESCRIPTION_LENGTH } from "@/lib/shared/product";
 
 const NO_ERRORS = {};
 
@@ -242,6 +243,13 @@ export default function HomePageForm({ initial }) {
       </p>
 
       <div className="space-y-6 max-w-4xl">
+        <SectionCard title="Search engine listing" description="The title and description search engines show for the home page. Leave one blank to use the original text.">
+          {text(["seoTitle"], "Meta title")}
+          {area(["seoDescription"], "Meta description", 3, {
+            hint: `${content.seoDescription.length} of ${MAX_SEO_DESCRIPTION_LENGTH} characters used`,
+          })}
+        </SectionCard>
+
         <SectionCard title="Hero">
           <div className="grid gap-4 sm:grid-cols-2">
             {text(["hero", "titleLead"], "Headline start", { hint: "For example: A Lifetime of" })}

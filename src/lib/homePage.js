@@ -33,7 +33,13 @@ export async function getHomePageForAdmin() {
     const [row] = await sql`SELECT content FROM home_page WHERE id = 1`;
     if (!row) return DEFAULT_HOME_PAGE;
     const { content, errors } = normalizeHomePage(row.content);
-    return Object.keys(errors).length === 0 ? content : DEFAULT_HOME_PAGE;
+    if (Object.keys(errors).length > 0) return DEFAULT_HOME_PAGE;
+    // Content saved before the SEO fields existed (or with them cleared) keeps the launch text.
+    return {
+      ...content,
+      seoTitle: content.seoTitle || DEFAULT_HOME_PAGE.seoTitle,
+      seoDescription: content.seoDescription || DEFAULT_HOME_PAGE.seoDescription,
+    };
   } catch (error) {
     throw translateError(error);
   }
