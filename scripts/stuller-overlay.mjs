@@ -29,7 +29,7 @@
 // kept in SizeListPrices. For classic and contemporary bands a size whose list price is above the price used gets
 // variant_compare_at_price = list price x 1.5 (+ the same 18K / platinum extra), so the shop shows the old price struck out;
 // every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
-// Anniversary bands also take their product title from Stuller (see stullerTitle).
+// Anniversary and classic bands also take their product title from Stuller (see stullerTitle).
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -130,20 +130,25 @@ export function pricedSizeFor(category, stullerRow, size) {
 }
 
 // Categories whose product title in the shop CSV comes from Stuller.
-const STULLER_TITLE_CATEGORIES = new Set(["womens-anniversary-band"]);
+const STULLER_TITLE_CATEGORIES = new Set(["womens-anniversary-band", "womens-classic-band"]);
+
+// Group names that say too little to be a title; those products are named from the Description instead.
+const GENERIC_GROUP_NAMES = new Set(["anniversary band", "flat band"]);
 
 // The product title of one Stuller row: its GroupDescription ("Paisley Anniversary Band"). When that is only
-// "Anniversary Band", the Description without metal and carat weight ("Natural Diamond Scattered Anniversary Band"),
+// "Anniversary Band" or "Flat Band", the Description without metal, carat weight and size ("5 mm Flat Band",
+// "Natural Diamond Scattered Anniversary Band"),
 // and if that says nothing about the style either, the stone shape from ShortDescription is added ("Natural Diamond
 // Straight Baguette Anniversary Band"). null when the file has no GroupDescription (the shop title is then kept).
 export function stullerTitle(stullerRow) {
   const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
   const group = clean(stullerRow.GroupDescription);
   if (!group) return null;
-  if (norm(group) !== "anniversary band") return group;
+  if (!GENERIC_GROUP_NAMES.has(norm(group))) return group;
   let title = clean(stullerRow.Description)
     .replace(/^(10K|14K|18K)\s+(White|Yellow|Rose)\s+Gold\s+|^Platinum\s+/i, "")
-    .replace(/^[\d\/ .-]*\s*CTW\s+/i, "");
+    .replace(/^[\d\/ .-]*\s*CTW\s+/i, "")
+    .replace(/\s+Size\s+[\d.]+$/i, "");
   if (norm(title) === "natural diamond anniversary band") {
     // "689066 / Band / Set / 14K White Gold / Natural Diamond / Straight Baguette / 2.3 X 1.2 Mm / ..."
     const shape = clean(String(stullerRow.ShortDescription || "").split(" / ")[5]);
