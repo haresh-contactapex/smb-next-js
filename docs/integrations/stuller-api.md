@@ -86,6 +86,6 @@ that the run rebuilt, like the admin Import page with "Update existing products"
 
 - **Off by default:** it is a dry run (reports, then rolls back) until a file named `auto-import.on` exists in
   `~/stuller-sync`. Delete the file to switch it off again.
-- A product whose new variant price is more than 4 times higher or lower than the shop's is skipped and reported.
+- A product whose new variant price is more than 5 times higher or lower than the shop's is skipped and reported.
 - Every written change is appended (old -> new) to `auto-import-changes.log`; the report goes to `shop-csv.log`.
 - Title, price or Stuller photos edited by hand in the admin for these products are overwritten by the next import.

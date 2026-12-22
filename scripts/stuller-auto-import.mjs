@@ -7,7 +7,7 @@
 // It writes only with --apply, or when a file named auto-import.on sits next to this script (delete the file to
 // switch the automatic import off). Otherwise it is a dry run: same report, everything rolled back.
 // --since skips a products.csv older than that, i.e. one the current run did not rebuild.
-// A product whose new price is more than 4 times higher or lower than the shop's is skipped and reported.
+// A product whose new price is more than 5 times higher or lower than the shop's is skipped and reported.
 // Every change that is written is appended (old -> new) to auto-import-changes.log.
 //
 // Environment (all optional): APP_DIR (~/public_html), DATABASE_URL or DATABASE_URL_FILE (~/.smb-database-url),
@@ -19,7 +19,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const MAX_PRICE_FACTOR = 4;
+const MAX_PRICE_FACTOR = 5;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = process.env.APP_DIR || path.join(os.homedir(), "public_html");
