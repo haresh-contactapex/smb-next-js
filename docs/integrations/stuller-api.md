@@ -77,3 +77,15 @@ Pipeline (run on the cPanel host, outside `public_html`, in `~/stuller-sync`):
    and gallery on the existing shop variants whose Color matches a Stuller metal. Price = Stuller price x 1.5,
    +$450 for 18K, +$650 for platinum. 18K White/Yellow/Rose (not sold by Stuller for these styles) = the same color's 14K shop price + $450, with its 14K photos. Other missing metals and all SKUs are left unchanged.
    `stuller-map.json` maps shop handle -> Stuller base SKU (Women's Anniversary only so far).
+
+## Automatic import
+
+`scripts/stuller-auto-import.mjs` is the last step of `stuller-run.sh`. It imports each `data/<category>/products.csv`
+that the run rebuilt, like the admin Import page with "Update existing products" ticked: only products in
+`stuller-map.json` that already exist in the shop, nothing created or deleted.
+
+- **Off by default:** it is a dry run (reports, then rolls back) until a file named `auto-import.on` exists in
+  `~/stuller-sync`. Delete the file to switch it off again.
+- A product whose new variant price is more than 3 times higher or lower than the shop's is skipped and reported.
+- Every written change is appended (old -> new) to `auto-import-changes.log`; the report goes to `shop-csv.log`.
+- Title, price or Stuller photos edited by hand in the admin for these products are overwritten by the next import.
