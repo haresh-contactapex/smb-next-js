@@ -31,7 +31,7 @@
 // every other size of those categories gets it emptied, so an ended deal leaves no stale "was" price behind.
 // Every mapped category also takes its product title from Stuller (see stullerTitle).
 // The product's own photos (image_url, the first one is what the listing shows) become Stuller's photos of the first
-// metal that has any (see productPhotos); the shop photos they replace are not kept.
+// metal that has any, followed by the shop's own uploads, which are always kept (see productPhotos).
 // Everything else is left as it is, and so is any metal Stuller lacks. options.keepPrices = photos only.
 
 const EIGHTEEN_K_EXTRA = 450;
@@ -247,13 +247,21 @@ export function sortVariantRows(rows) {
   return out;
 }
 
+// Stuller photo URLs already in the shop are from an earlier run and are replaced by this run's.
+const isStullerUrl = (url) => /\/\/[^/]*stullercloud\.com\//i.test(url);
+
 // The product's own photos: Stuller's photos of the first metal that has any (METAL_ORDER first, else the order of
-// the shop rows). null when Stuller has no photo, so the shop photos stay as they are.
+// the shop rows), then the shop's own uploads. null when Stuller has no photo, so the shop photos stay as they are.
 function productPhotos(productRows, byMetal, colorMap) {
   const metals = [...new Set(productRows.map((r) => norm(colorMap.get(norm(r.option1_value)) ?? r.option1_value)))];
   const ordered = [...METAL_ORDER.map(norm).filter((m) => metals.includes(m)), ...metals];
   const found = ordered.map((m) => byMetal.get(m)).find((row) => row && photosOf(row).length);
-  return found ? [...new Set(photosOf(found))] : null;
+  if (!found) return null;
+  const own = String(productRows[0].image_url || "")
+    .split(";")
+    .map((s) => s.trim())
+    .filter((url) => url && !isStullerUrl(url));
+  return [...new Set([...photosOf(found), ...own])];
 }
 
 export function applyStuller(rows, entries, getStullerRows, options) {
