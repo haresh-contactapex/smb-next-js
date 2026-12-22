@@ -56,24 +56,28 @@ export const DEFAULT_HOME_PAGE = {
       href: "/wedding-bands",
       src: "/storefront/wedding-bands/hero.jpg",
       text: "Custom wedding bands for men and women, crafted in white, yellow and rose gold and platinum.",
+      alt: "",
     },
     {
       label: "Classic Wedding Bands",
       href: "/collections/classic-bands",
       src: "/storefront/anniversary-bands/hero.jpg",
       text: "Timeless plain and comfort-fit bands in polished, matte and brushed finishes.",
+      alt: "",
     },
     {
       label: "Eternity Bands",
       href: "/collections/eternity-bands",
       src: "/storefront/anniversary-bands/womens-anniversary-bands.jpg",
       text: "Discover eternity bands featuring diamonds or gemstones that encircle the entire ring, creating a timeless symbol of everlasting love.",
+      alt: "",
     },
     {
       label: "Anniversary Bands",
       href: "/collections/anniversary-bands",
       src: "/storefront/classic-bands/womens-classic-wedding-bands.jpg",
       text: "Celebrate every milestone with diamond anniversary bands made to be worn for a lifetime.",
+      alt: "",
     },
   ],
   story: {
@@ -178,6 +182,7 @@ export function normalizeHomePage(input) {
         href: address(`collections.${index}.href`, c.href, "Link"),
         src: image(`collections.${index}.src`, c.src, "Photo"),
         text: field(`collections.${index}.text`, c.text, { label: "Hover text", max: 300, multiline: true }),
+        alt: field(`collections.${index}.alt`, c.alt, { label: "Photo description", max: 200, required: false }),
       };
     }),
     story: {

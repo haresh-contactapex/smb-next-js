@@ -11,7 +11,7 @@ from the catalog (Most Loved = best selling, New Arrivals = newest).
 | Hero | headline start, highlighted word, headline, introduction, button text and link |
 | Hero photos | two columns (2–8 photos each): photo from the Media library, description. The left column scrolls up, the right column down |
 | Perks line | 1–6 short lines under the hero |
-| Explore Our Collections | 2–8 tiles: name, link, photo, hover text |
+| Explore Our Collections | 2–8 tiles: name, link, photo, hover text, optional photo description (alt; blank uses the name) |
 | Our Story | heading, side text (e.g. "Since 2001"), story text, photo, photo description, button text and link |
 | Assurances | 1–6 items: icon (diamond, truck, heart, shield), title, text |
 | Newsletter | heading |

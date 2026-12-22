@@ -289,6 +289,7 @@ export default function HomePageForm({ initial }) {
                 {text(["collections", index, "href"], "Link", { hint: "For example /collections/eternity-bands" })}
               </div>
               {image(["collections", index, "src"], "Photo")}
+              {text(["collections", index, "alt"], "Photo description", { hint: "Alt text of the photo. Blank uses the name." })}
               {area(["collections", index, "text"], "Hover text", 3)}
               <div className="flex justify-end">
                 <button
@@ -308,7 +309,7 @@ export default function HomePageForm({ initial }) {
             type="button"
             className={ADD_BUTTON}
             disabled={content.collections.length >= LIMITS.collections.max}
-            onClick={() => addTo(["collections"], content.collections, { label: "", href: "", src: "", text: "" })}
+            onClick={() => addTo(["collections"], content.collections, { label: "", href: "", src: "", text: "", alt: "" })}
           >
             <Icon name="plus-circle" className="w-4 h-4" />
             Add a tile

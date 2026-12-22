@@ -61,7 +61,7 @@ export default function SiteHeaderBar({ navLinks, customer }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
           <img
             src={logoUrl || "/storefront/logo.png"}
-            alt={storeName || "shopweddingband.com"}
+            alt={`${storeName || "shopweddingband.com"} logo`}
             className="h-7 sm:h-8 lg:h-7 xl:h-8 2xl:h-10 object-contain"
           />
         </Link>

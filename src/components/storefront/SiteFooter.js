@@ -120,7 +120,7 @@ export function SiteFooterView({ columns, texts, socialLinks = STORE_SOCIAL_LINK
               {/* eslint-disable-next-line @next/next/no-img-element -- store-uploaded logo, not optimizable by next/image */}
               <img
                 src={logoUrl || "/storefront/logo.png"}
-                alt={storeName || "shopweddingband.com"}
+                alt={`${storeName || "shopweddingband.com"} logo`}
                 className="h-7 sm:h-8 object-contain brightness-0 invert"
               />
             </Link>
