@@ -8,7 +8,6 @@ from the catalog (Most Loved = best selling, New Arrivals = newest).
 
 | Section | Fields |
 | --- | --- |
-| Search engine listing | meta title (up to 200 characters) and meta description (up to 180). Either left blank falls back to the launch text, which the home page uses for its `<title>`, meta description and structured data |
 | Hero | headline start, highlighted word, headline, introduction, button text and link |
 | Hero photos | two columns (2–8 photos each): photo from the Media library, description. The left column scrolls up, the right column down |
 | Perks line | 1–6 short lines under the hero |
@@ -16,6 +15,7 @@ from the catalog (Most Loved = best selling, New Arrivals = newest).
 | Our Story | heading, side text (e.g. "Since 2001"), story text, photo, photo description, button text and link |
 | Assurances | 1–6 items: icon (diamond, truck, heart, shield), title, text |
 | Newsletter | heading |
+| Search engine listing | meta title (up to 200 characters) and meta description (up to 180). Either left blank falls back to the launch text, which the home page uses for its `<title>`, meta description and structured data |
 
 Text is plain text (never HTML); a blank line in a longer text starts a new line break. Links must
 start with `/` (a page of this site) or `https://`. Images come from the Media library
