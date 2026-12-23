@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { isUuid } from "./shared/ids";
+import { roundUpToValidPrice, roundUpToValidPriceOrNull } from "./shared/priceRounding";
 import { listStorefrontProductVariants } from "./products";
 
 // Server side of the storefront wishlist. A signed-in customer's list lives in
@@ -164,7 +165,7 @@ export async function mergeWishlistItems(customerId, refs) {
 }
 
 function moneyOrNull(value) {
-  return value === null || value === undefined ? null : Number(value);
+  return roundUpToValidPriceOrNull(value);
 }
 
 // What the wishlist page shows for each saved product: display fields, the
@@ -206,7 +207,7 @@ export async function getWishlistProducts(productIds) {
       title: product.title,
       sku: product.sku || "",
       image: media.find((row) => row.product_id === product.id)?.url || null,
-      price: Number(product.price) || 0,
+      price: roundUpToValidPrice(product.price),
       compareAtPrice: moneyOrNull(product.compare_at_price),
       rating: { average: Number(rating?.average) || 0, count: Number(rating?.count) || 0 },
       options: catalog?.options || [],

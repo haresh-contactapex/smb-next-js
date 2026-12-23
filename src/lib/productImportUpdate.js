@@ -8,13 +8,14 @@
 
 import { sql, withTransaction } from "./db";
 import { MAX_TITLE_LENGTH } from "./shared/product";
+import { roundUpToValidPrice } from "./shared/priceRounding";
 
 const text = (value) => String(value ?? "").trim();
 
 function positivePrice(value, field) {
   const n = Number(text(value));
   if (!text(value) || !Number.isFinite(n) || n <= 0) throw new Error(`${field} must be a number above 0`);
-  return n;
+  return roundUpToValidPrice(n); // the store's x5.99 / x9.99 rule, whatever the file says
 }
 
 function compareAt(value, field) {

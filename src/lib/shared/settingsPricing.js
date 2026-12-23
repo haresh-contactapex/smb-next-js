@@ -1,4 +1,5 @@
 import { parseUuidList } from "./ids";
+import { roundUpToValidPrice } from "./priceRounding";
 
 export const ADJUSTMENT_TYPES = [
   { value: "percentage", label: "Percentage" },
@@ -112,8 +113,9 @@ export function toMetalRulesPayload(rows) {
     }));
 }
 
-// Result is always clamped at 0 and rounded to 2 decimal places, so it can be written
-// straight to a DECIMAL(12,2) price column.
+// Result is clamped at 0, then rounded up to the store's price ending (x5.99 / x9.99, see
+// shared/priceRounding.js), so it can be written straight to a DECIMAL(12,2) price column and the
+// preview shows exactly what is saved. A result of 0 stays 0.
 export function calculateAdjustedPrice(originalPrice, adjustmentValue, adjustmentType, adjustmentDirection) {
   const price = Number(originalPrice) || 0;
   const value = Number(adjustmentValue) || 0;
@@ -121,7 +123,7 @@ export function calculateAdjustedPrice(originalPrice, adjustmentValue, adjustmen
 
   const adjusted = adjustmentType === "fixed" ? price + sign * value : price * (1 + (sign * value) / 100);
 
-  return Math.max(0, Math.round(adjusted * 100) / 100);
+  return roundUpToValidPrice(Math.max(0, Math.round(adjusted * 100) / 100));
 }
 
 const MAX_SCOPED_CATEGORIES = 200;

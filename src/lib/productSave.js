@@ -2,6 +2,7 @@ import { sql, sqlQuery, withTransaction } from "./db";
 import { setProductEngravingMode } from "./engraving";
 import { normalizeEngravingMode } from "./engravingRules";
 import { validateProductPayload, describeProductErrors, LISTING_STATUSES } from "./shared/product";
+import { roundUpToValidPrice, roundUpToValidPriceOrNull } from "./shared/priceRounding";
 import { categoryPathsFromPayload, upsertCategoryPaths, upsertCollections, upsertTags } from "./productTaxonomy";
 
 // Writing products: validate, then store the row and all of its children in one transaction.
@@ -211,8 +212,8 @@ async function replaceChildRows(productId, payload, categoryIds) {
       dedupedVariants.map((v) => [
         productId,
         v.sku || null,
-        v.price || null,
-        v.compare_at_price || null,
+        roundUpToValidPriceOrNull(v.price),
+        roundUpToValidPriceOrNull(v.compare_at_price),
         v.inventory_quantity || 0,
         v.inventory_management,
         v.weight === "" ? null : v.weight,
@@ -246,8 +247,8 @@ async function writeProductRow(id, payload, categoryId) {
     category_id: categoryId,
     product_type: payload.product_type || null,
     status: payload.status,
-    price: payload.pricing?.price || 0,
-    compare_at_price: payload.pricing?.compare_at_price || null,
+    price: roundUpToValidPrice(payload.pricing?.price),
+    compare_at_price: roundUpToValidPriceOrNull(payload.pricing?.compare_at_price),
     cost_per_item: payload.pricing?.cost_per_item || null,
     charge_tax: payload.pricing?.charge_tax ?? true,
     track_quantity: payload.inventory?.track_quantity ?? false,

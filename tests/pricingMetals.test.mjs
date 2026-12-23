@@ -19,11 +19,13 @@ test("other metals belong to no group", () => {
   for (const value of ["Titanium", "Cobalt", "10K Yellow Gold", "Black", "", null, undefined]) assert.equal(metalGroupOf(value), null, String(value));
 });
 
-test("calculateAdjustedPrice handles fixed and percentage, clamps at 0 and rounds to cents", () => {
-  assert.equal(calculateAdjustedPrice(1200, 100, "fixed", "increase"), 1300);
-  assert.equal(calculateAdjustedPrice(1600, 20, "percentage", "increase"), 1920);
+test("calculateAdjustedPrice handles fixed and percentage, clamps at 0 and rounds up to x5.99 / x9.99", () => {
+  assert.equal(calculateAdjustedPrice(1200, 100, "fixed", "increase"), 1305.99);
+  assert.equal(calculateAdjustedPrice(1600, 20, "percentage", "increase"), 1925.99);
   assert.equal(calculateAdjustedPrice(50, 100, "fixed", "decrease"), 0);
-  assert.equal(calculateAdjustedPrice("10.00", "3.333", "percentage", "increase"), 10.33);
+  assert.equal(calculateAdjustedPrice("10.00", "3.333", "percentage", "increase"), 15.99);
+  assert.equal(calculateAdjustedPrice(1000, 0, "fixed", "increase"), 1005.99);
+  assert.equal(calculateAdjustedPrice(975.99, 0, "fixed", "increase"), 975.99);
 });
 
 test("parseMetalRules accepts one rule per metal and rejects bad input", () => {

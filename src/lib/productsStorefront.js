@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { DEFAULT_PRODUCT_SORT, isProductSort } from "./productSort";
+import { roundUpToValidPrice, roundUpToValidPriceOrNull } from "./shared/priceRounding";
 
 // Read side of the catalog: what the public storefront lists, searches and prices.
 // The admin write side (create/update/delete, categories, tags) lives in products.js,
@@ -100,7 +101,7 @@ function toStorefrontCard(row) {
     handle: row.handle,
     title: row.title,
     sku: row.sku || "",
-    price: Number(row.price) || 0,
+    price: priceOf(row.price),
     compareAtPrice: moneyOrNull(row.compare_at_price),
     hasVariants: Boolean(row.has_variants),
     image: row.images?.[0] || null,
@@ -282,8 +283,15 @@ export async function searchStorefrontProducts({ query, limit = 8, offset = 0 } 
   return { query: phrase, products: rows.map(toStorefrontCard), total, hasMore: start + rows.length < total };
 }
 
+// Every price the storefront (listing, product page, cart, checkout) reads goes through the store's
+// rounding rule, so a row written some other way can never show or charge an unrounded price.
+// Already-rounded prices come back unchanged.
 function moneyOrNull(value) {
-  return value === null || value === undefined ? null : Number(value);
+  return roundUpToValidPriceOrNull(value);
+}
+
+function priceOf(value) {
+  return roundUpToValidPrice(value);
 }
 
 // Rows arrive as flat (name, value) pairs already ordered by option/value position.
@@ -405,7 +413,7 @@ export async function getStorefrontProductByHandle(handle, { includeDraft = fals
     getStorefrontCategoryTrail(product.id, product.category_id),
   ]);
 
-  const price = Number(product.price) || 0;
+  const price = priceOf(product.price);
   const compareAtPrice = moneyOrNull(product.compare_at_price);
 
   return {
@@ -460,7 +468,7 @@ export async function listStorefrontProductVariants(productIds) {
   ]);
 
   return products.map((product) => {
-    const price = Number(product.price) || 0;
+    const price = priceOf(product.price);
     const compareAtPrice = moneyOrNull(product.compare_at_price);
     return {
       id: product.id,
@@ -496,7 +504,7 @@ export async function listCheckoutProducts(productIds) {
       title: product.title,
       handle: product.handle,
       sku: product.sku || "",
-      price: Number(product.price) || 0,
+      price: priceOf(product.price),
       stock: tracked ? Math.max(0, Number(product.inventory_quantity) || 0) : null,
       variants: withVariants.find((candidate) => candidate.id === product.id)?.variants || [],
     };
