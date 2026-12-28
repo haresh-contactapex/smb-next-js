@@ -21,9 +21,8 @@ for c in contemporary-metal-bands womens-anniversary-band womens-classic-band la
     # ~/stuller-sync/.env.stuller with STULLER_USER and STULLER_PASS). If that fails the raw file is removed, so the
     # shop CSV step keeps the previous classic products.csv instead of building it with one price for every size.
     raw="raw/$c/products.csv"
-    deals=""
-    # Contemporary bands take Stuller's deal price (what the Stuller web site shows) for a size on a deal.
-    [ "$c" = "contemporary-metal-bands" ] && deals="--deals"
+    # Classic and contemporary bands take Stuller's deal price (what the Stuller web site shows) for a size on a deal.
+    deals="--deals"
     if APP_DIR="$HOME/public_html" $NODE --no-warnings --env-file=.env.stuller stuller-size-prices.mjs "$raw" "$raw.sized" $deals >> "$LOG" 2>&1; then
       mv "$raw.sized" "$raw"
     else

@@ -9,7 +9,7 @@
 // sizes are found by description: the same text as the row's SKU, only the size changes. The result goes in the
 // SizePrices column ("5=549.87|5.5=562.09|..."); a size Stuller does not sell is left out of it.
 //
-// --deals: sizes on a Stuller deal take the discounted price the Stuller web site shows (used for contemporary bands).
+// --deals: sizes on a Stuller deal take the discounted price the Stuller web site shows (used for classic and contemporary bands).
 //
 // Stuller's API has no discounted-price field: Price is the list price and DiscountPercent the deal percentage. So
 // three columns are written for every row: SizePrices (the price the shop uses: list, or with --deals the discounted
