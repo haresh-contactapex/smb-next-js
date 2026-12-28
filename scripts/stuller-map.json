@@ -122,7 +122,22 @@
   {
     "category": "lab-grown-diamond-wedding-bands",
     "handle": "marquise-magic-lab-grown-diamond-wedding-band",
-    "baseSku": "689055:LG601:P"
+    "baseSku": "689055:LG601:P",
+    "extra": [
+      {
+        "metal": "14K Yellow Gold",
+        "sku": "689055:LG600:P"
+      },
+      {
+        "metal": "14K Rose Gold",
+        "sku": "689055:LG602:P"
+      }
+    ]
+  },
+  {
+    "category": "lab-grown-diamond-wedding-bands",
+    "handle": "marquise-shape-diamond-wedding-band",
+    "baseSku": "126889:LG108:P"
   },
   {
     "category": "lab-grown-diamond-wedding-bands",
@@ -132,7 +147,17 @@
   {
     "category": "lab-grown-diamond-wedding-bands",
     "handle": "celestial-lab-grown-diamond-floating-band",
-    "baseSku": "689344:LG700:P"
+    "baseSku": "689344:LG700:P",
+    "extra": [
+      {
+        "metal": "14K White Gold",
+        "sku": "689344:LG701:P"
+      },
+      {
+        "metal": "14K Rose Gold",
+        "sku": "689344:LG702:P"
+      }
+    ]
   },
   {
     "category": "lab-grown-diamond-wedding-bands",
