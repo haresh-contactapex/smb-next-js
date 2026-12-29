@@ -32,6 +32,7 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES, classifyMediaFile, uploadPen
 import { findProductProblem } from "./validation";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
 import { defaultMetalFromOptionList } from "@/lib/shared/imageAlt";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const ENTER_SUBMIT_INPUT_TYPES = ["text", "search", "email", "tel", "url", "number", "password"];
 
@@ -52,6 +53,8 @@ export default function AddProductForm({ productId }) {
   const [product, setProduct] = useState(() => buildProductFromData(isEdit ? DEFAULT_PRODUCT_SEED : blankProductSeed));
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
+  // The saved product's storefront address (edits still in the form don't change it).
+  const [viewHref, setViewHref] = useState("");
   const [titleError, setTitleError] = useState(false);
   const [categoryError, setCategoryError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
@@ -81,6 +84,9 @@ export default function AddProductForm({ productId }) {
         if (cancelled) return;
         if (!json.success) throw new Error(json.error || "Failed to load product");
         loadProduct(json.data);
+        const { handle, status } = json.data;
+        const preview = status === "DRAFT" ? "?preview=1" : "";
+        setViewHref(status === "ARCHIVED" ? "" : `/products/${encodeURIComponent(handle)}${preview}`);
         setLoading(false);
       })
       .catch((error) => {
@@ -209,6 +215,7 @@ export default function AddProductForm({ productId }) {
   }
 
   function handleRemoveMedia(index) {
+    if (!confirmRemove(`${product.media[index].name ? `"${product.media[index].name}"` : "this file"} from the product media`)) return;
     setProduct((prev) => ({ ...prev, media: prev.media.filter((_, i) => i !== index) }));
   }
 
@@ -239,6 +246,9 @@ export default function AddProductForm({ productId }) {
   }
 
   function handleRemoveAttribute(index) {
+    const { label, value } = product.attributes[index];
+    // A row nothing has been typed into goes without asking.
+    if ((label.trim() || value.trim()) && !confirmRemove(`the field "${label.trim() || value.trim()}"`)) return;
     setProduct((prev) => ({ ...prev, attributes: prev.attributes.filter((_, i) => i !== index) }));
   }
 
@@ -271,6 +281,8 @@ export default function AddProductForm({ productId }) {
   }
 
   function handleVariantImageRemove(index) {
+    const label = Object.values(product.variants[index].options).join(" / ") || "Default";
+    if (!confirmRemove(`the image of the variant "${label}"`)) return;
     setProduct((prev) => {
       const nextVariants = prev.variants.slice();
       nextVariants[index] = { ...nextVariants[index], image: null };
@@ -419,7 +431,7 @@ export default function AddProductForm({ productId }) {
 
   return (
     <form onSubmit={handleFormSubmit} onKeyDown={handleFormKeyDown} noValidate>
-      <PageToolbar isEdit={isEdit} saving={saving} onLoadSample={handleLoadSample} onDiscard={handleDiscard} />
+      <PageToolbar isEdit={isEdit} saving={saving} viewHref={viewHref} onLoadSample={handleLoadSample} onDiscard={handleDiscard} />
 
       <div className="grid lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">

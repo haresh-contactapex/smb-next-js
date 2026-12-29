@@ -9,6 +9,7 @@ import SectionCard from "@/components/settings-shared/SectionCard";
 import TextAreaField from "@/components/settings-shared/TextAreaField";
 import ToggleField from "@/components/settings-shared/ToggleField";
 import { ALL_PAGES_PATH, FOOTER_TEXT_MAX, HOME_PAGE_LABEL, HOME_PATH, normalizeFooterTextsInput, PATH_HINT } from "@/lib/footerTextRules";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const NO_ERRORS = {};
 const DATALIST_ID = "footer-text-paths";
@@ -73,6 +74,10 @@ export default function FooterTextForm({ entries, suggestions = [] }) {
   }
 
   function removeRow(key) {
+    const row = rows.find((item) => item.key === key);
+    // A row nothing has been typed into goes without asking.
+    const typed = row.path.trim() || row.content.trim();
+    if (typed && !confirmRemove(row.path.trim() ? `the footer text for "${row.path.trim()}"` : "this footer text")) return;
     setRows((prev) => prev.filter((row) => row.key !== key));
     setErrors((prev) => {
       if (!prev.rows?.[key]) return prev;

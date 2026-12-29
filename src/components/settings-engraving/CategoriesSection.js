@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/admin-panel/Icon";
 import SectionCard from "@/components/settings-shared/SectionCard";
 import { CATEGORY_SEARCH_ID, focusControl } from "./helpers";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const MAX_RESULTS = 8;
 const RESULTS_ID = "engraving-category-results";
@@ -52,6 +53,7 @@ export default function CategoriesSection({ categories, selectedIds, onChange, d
   }
 
   function removeCategory(category) {
+    if (!confirmRemove(`"${category.path}" from the engraving categories`)) return;
     const index = selected.findIndex((item) => item.id === category.id);
     const neighbour = selected[index + 1] || selected[index - 1];
     onChange(selectedIds.filter((id) => id !== category.id));

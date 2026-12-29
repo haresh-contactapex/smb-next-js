@@ -11,6 +11,7 @@ import TextAreaField from "@/components/settings-shared/TextAreaField";
 import TextField from "@/components/settings-shared/TextField";
 import { ASSURANCE_ICONS, LIMITS, normalizeHomePage } from "@/lib/shared/homePage";
 import { MAX_SEO_DESCRIPTION_LENGTH } from "@/lib/shared/product";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const NO_ERRORS = {};
 
@@ -94,11 +95,13 @@ export default function HomePageForm({ initial }) {
     setErrors(NO_ERRORS);
   }
   const addTo = (path, list, item) => changeList(path, [...list, item]);
-  const removeFrom = (path, list, index) =>
+  const removeFrom = (what, path, list, index) => {
+    if (!confirmRemove(`${what} ${index + 1}`)) return;
     changeList(
       path,
       list.filter((_, i) => i !== index),
     );
+  };
 
   async function uploadImage(fileList) {
     const file = fileList?.[0];
@@ -199,7 +202,7 @@ export default function HomePageForm({ initial }) {
                 type="button"
                 className={REMOVE_BUTTON}
                 disabled={photos.length <= LIMITS.heroPhotos.min}
-                onClick={() => removeFrom(["hero", key], photos, index)}
+                onClick={() => removeFrom("photo", ["hero", key], photos, index)}
               >
                 <Icon name="trash-2" className="w-3.5 h-3.5" />
                 Remove
@@ -267,7 +270,7 @@ export default function HomePageForm({ initial }) {
                 type="button"
                 className={REMOVE_BUTTON}
                 disabled={content.perks.length <= LIMITS.perks.min}
-                onClick={() => removeFrom(["perks"], content.perks, index)}
+                onClick={() => removeFrom("line", ["perks"], content.perks, index)}
                 aria-label={`Remove line ${index + 1}`}
               >
                 <Icon name="trash-2" className="w-3.5 h-3.5" />
@@ -296,7 +299,7 @@ export default function HomePageForm({ initial }) {
                   type="button"
                   className={REMOVE_BUTTON}
                   disabled={content.collections.length <= LIMITS.collections.min}
-                  onClick={() => removeFrom(["collections"], content.collections, index)}
+                  onClick={() => removeFrom("collection", ["collections"], content.collections, index)}
                 >
                   <Icon name="trash-2" className="w-3.5 h-3.5" />
                   Remove tile
@@ -358,7 +361,7 @@ export default function HomePageForm({ initial }) {
                   type="button"
                   className={REMOVE_BUTTON}
                   disabled={content.assurances.length <= LIMITS.assurances.min}
-                  onClick={() => removeFrom(["assurances"], content.assurances, index)}
+                  onClick={() => removeFrom("assurance", ["assurances"], content.assurances, index)}
                 >
                   <Icon name="trash-2" className="w-3.5 h-3.5" />
                   Remove

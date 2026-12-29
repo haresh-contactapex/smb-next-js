@@ -12,6 +12,7 @@ import BlogContentSection from "./BlogContentSection";
 import BlogSeoSection from "./BlogSeoSection";
 import BlogSettingsSidebar from "./BlogSettingsSidebar";
 import { EMPTY_POST, formToPayload, postToForm } from "./helpers";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const NO_ERRORS = {};
 
@@ -96,6 +97,7 @@ export default function BlogPostForm({ post = null, categories = [], defaultAuth
   }
 
   function handleFeaturedImageRemove() {
+    if (!confirmRemove("the featured image")) return;
     setForm((prev) => ({ ...prev, featuredImageUrl: "", featuredImageAlt: "" }));
     setErrors((prev) => ({ ...prev, featuredImageUrl: undefined, featuredImageAlt: undefined }));
   }

@@ -15,6 +15,7 @@ import SeoSection from "./SeoSection";
 import HierarchySidebar from "./HierarchySidebar";
 import Toast from "@/components/ui/Toast";
 import { useToast } from "@/components/ui/useToast";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 async function uploadCategoryImage(file) {
   const formData = new FormData();
@@ -95,6 +96,7 @@ export default function AddCategoryForm({ categoryId, categories = [] }) {
   }
 
   function handleImageRemoved() {
+    if (!confirmRemove("the category image")) return;
     setField("image", null);
   }
 

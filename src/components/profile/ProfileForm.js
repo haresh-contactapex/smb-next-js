@@ -11,6 +11,7 @@ import AccountStatusSidebar from "./AccountStatusSidebar";
 import PreferencesSidebar from "./PreferencesSidebar";
 import Toast from "@/components/ui/Toast";
 import { useToast } from "@/components/ui/useToast";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 // What is stored for the two settings that need the current password to change.
 const savedSecurityOf = (state) => ({
@@ -85,6 +86,7 @@ export default function ProfileForm() {
   }
 
   function handleAvatarRemoved() {
+    if (!confirmRemove("your photo")) return;
     setField("avatarUrl", null);
   }
 

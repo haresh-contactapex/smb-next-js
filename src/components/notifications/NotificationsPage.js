@@ -16,6 +16,7 @@ import {
   SEVERITY_LABELS,
   timeAgo,
 } from "./helpers";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 const PAGE_SIZE = 20;
 const selectClass = "field-input h-10 pl-3 pr-8 text-sm appearance-none cursor-pointer";
@@ -103,7 +104,7 @@ export default function NotificationsPage() {
         body: JSON.stringify({ read: !n.read }),
       })
     );
-  const clearOne = (n) => run(() => api(`/api/notifications/${n.id}`, { method: "DELETE" }));
+  const clearOne = (n) => confirmRemove("this notification") && run(() => api(`/api/notifications/${n.id}`, { method: "DELETE" }));
   const markAllRead = () => run(() => api("/api/notifications/mark-all-read", { method: "POST" }));
   const clearAll = () =>
     run(async () => {

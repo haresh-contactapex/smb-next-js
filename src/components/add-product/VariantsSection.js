@@ -203,6 +203,8 @@ export default function VariantsSection({
   const removed = everyCombination.filter((v) => !presentKeys.has(keyOf(v)));
 
   function deleteVariant(index) {
+    const label = variantLabel(variants[index]);
+    if (!window.confirm(`Delete the variant "${label}"? It is removed from the store when you save the product.`)) return;
     deletedRowsRef.current = [...deletedRowsRef.current, variants[index]];
     onVariantsChange(variants.filter((_, i) => i !== index));
   }
@@ -227,6 +229,15 @@ export default function VariantsSection({
   }
 
   function removeOption(index) {
+    const { name, values } = options[index];
+    // A row that was only just added has nothing to lose, so it goes without asking.
+    if (values.length) {
+      // The other options' rows are rebuilt from scratch (see regenerateVariants).
+      const others = options.some((o, i) => i !== index && o.name && o.values.length);
+      let effect = "";
+      if (name) effect = others ? " The variants are rebuilt without it, and their prices and SKUs are cleared." : " All its variants are deleted.";
+      if (!window.confirm(`Remove the ${name ? `"${name}" ` : ""}option?${effect}`)) return;
+    }
     onOptionsChange(options.filter((_, i) => i !== index));
   }
 
@@ -237,6 +248,11 @@ export default function VariantsSection({
   }
 
   function removeOptionValue(index, valueIndex) {
+    const { name, values } = options[index];
+    const value = values[valueIndex];
+    const count = variants.filter((v) => v.options[name] === value).length;
+    const effect = count ? ` ${count === 1 ? "Its variant is" : `Its ${count} variants are`} deleted too.` : "";
+    if (!window.confirm(`Remove "${value}"${name ? ` from ${name}` : ""}?${effect}`)) return;
     const next = options.slice();
     next[index] = { ...next[index], values: next[index].values.filter((_, i) => i !== valueIndex) };
     onOptionsChange(next);

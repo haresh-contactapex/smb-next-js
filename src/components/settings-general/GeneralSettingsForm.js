@@ -15,6 +15,7 @@ import StoreContactSection from "./StoreContactSection";
 import LocalizationSidebar from "./LocalizationSidebar";
 import Toast from "@/components/ui/Toast";
 import { useToast } from "@/components/ui/useToast";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 export default function GeneralSettingsForm() {
   const [settings, setSettings] = useState(DEFAULT_GENERAL_SETTINGS);
@@ -150,10 +151,10 @@ export default function GeneralSettingsForm() {
             onFieldChange={setField}
             onLogoPicked={handleLogoPicked}
             onLogoLibraryPicked={(item) => handleLibraryPicked("logo", item)}
-            onLogoRemoved={() => setField("logo", null)}
+            onLogoRemoved={() => confirmRemove("the store logo") && setField("logo", null)}
             onFaviconPicked={handleFaviconPicked}
             onFaviconLibraryPicked={(item) => handleLibraryPicked("favicon", item)}
-            onFaviconRemoved={() => setField("favicon", null)}
+            onFaviconRemoved={() => confirmRemove("the favicon") && setField("favicon", null)}
             onEnter={handleSave}
           />
 

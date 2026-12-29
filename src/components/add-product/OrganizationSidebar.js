@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { COLLECTIONS } from "@/data/addProductData";
+import { confirmRemove } from "@/components/admin-panel/confirmRemove";
 
 // Turns a category row from GET /api/categories into the same "A > B > C"
 // display path used elsewhere (see add-category/HierarchySidebar.js) so it
@@ -62,12 +63,13 @@ export default function OrganizationSidebar({
   }
 
   function removeCategory(index) {
+    if (!confirmRemove(`the category "${categories[index]}"`)) return;
     onCategoriesChange(categories.filter((_, i) => i !== index));
   }
 
   function handleCategoryKeyDown(e) {
     if (e.key === "Backspace" && !categoryQuery && categories.length) {
-      onCategoriesChange(categories.slice(0, -1));
+      removeCategory(categories.length - 1);
     } else if (e.key === "Enter" && q && categoryMatches.length) {
       // Picks the top suggestion instead of submitting the whole form.
       e.preventDefault();
@@ -84,16 +86,18 @@ export default function OrganizationSidebar({
   }
 
   function removeCollection(index) {
+    if (!confirmRemove(`the collection "${collections[index]}"`)) return;
     onCollectionsChange(collections.filter((_, i) => i !== index));
   }
 
   function handleCollectionKeyDown(e) {
     if (e.key === "Backspace" && !collectionQuery && collections.length) {
-      onCollectionsChange(collections.slice(0, -1));
+      removeCollection(collections.length - 1);
     }
   }
 
   function removeTag(index) {
+    if (!confirmRemove(`the tag "${tags[index]}"`)) return;
     onTagsChange(tags.filter((_, i) => i !== index));
   }
 
