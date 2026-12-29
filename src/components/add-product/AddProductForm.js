@@ -145,7 +145,7 @@ export default function AddProductForm({ productId }) {
     setProduct((prev) => ({
       ...prev,
       options: nextOptions,
-      variants: regenerateVariants(nextOptions, prev.variants, prev.sku),
+      variants: regenerateVariants(nextOptions, prev.variants, prev.sku, prev.options),
     }));
     setVariantErrors([]);
   }
@@ -474,6 +474,7 @@ export default function AddProductForm({ productId }) {
 
           <VariantsSection
             title={product.title}
+            productSku={product.sku}
             options={product.options}
             variants={product.variants}
             variantErrors={variantErrors}

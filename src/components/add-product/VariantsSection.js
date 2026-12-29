@@ -6,7 +6,7 @@ import MediaSelectModal from "@/components/media/MediaSelectModal";
 import { WEIGHT_UNITS } from "@/data/addProductData";
 import { useGeneralSettings } from "@/components/providers/GeneralSettingsProvider";
 import { getCurrencySymbol } from "@/lib/currency";
-import { slugify, sanitizeDecimal, sanitizeInteger, isMissingUpload } from "./helpers";
+import { slugify, sanitizeDecimal, sanitizeInteger, isMissingUpload, regenerateVariants, variantKey } from "./helpers";
 import { metalFromOptions, productImageAlt } from "@/lib/shared/imageAlt";
 
 function OptionRow({ option, onNameChange, onRemove, onAddValue, onRemoveValue, onReorderValues }) {
@@ -141,8 +141,43 @@ function VariantImageCell({ image, label, alt, onOpenPicker, onRemove }) {
   );
 }
 
+const variantLabel = (variant) => Object.values(variant.options).join(" / ") || "Default";
+
+// The deleted combinations, each with a button that puts its row back.
+function RemovedVariants({ removed, onRestore }) {
+  if (!removed.length) return null;
+
+  return (
+    <div className="mt-4 rounded-xl border border-slate-200 dark:border-white/10 p-3">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {removed.length} deleted {removed.length === 1 ? "combination" : "combinations"} — not shown in the store after you save.
+        </p>
+        <button type="button" onClick={() => onRestore(removed)} className="text-xs font-semibold text-primary-600 dark:text-accent-400 hover:underline">
+          Restore all
+        </button>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scroll">
+        {removed.map((v) => (
+          <button
+            key={variantLabel(v)}
+            type="button"
+            onClick={() => onRestore([v])}
+            aria-label={`Restore ${variantLabel(v)}`}
+            title="Restore"
+            className="chip hover:ring-2 hover:ring-primary-400 dark:hover:ring-accent-500"
+          >
+            + {variantLabel(v)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function VariantsSection({
   title = "",
+  productSku = "",
   options,
   variants,
   variantErrors,
@@ -158,6 +193,25 @@ export default function VariantsSection({
   const [bulkQty, setBulkQty] = useState("");
   const [pickerIndex, setPickerIndex] = useState(null);
   const pickerVariant = pickerIndex === null ? null : variants[pickerIndex];
+  // Rows deleted since the page opened, so restoring one brings its price and SKU back.
+  const deletedRowsRef = useRef([]);
+
+  const orderedNames = options.filter((o) => o.name && o.values.length).map((o) => o.name);
+  const keyOf = (variant) => variantKey(variant.options, orderedNames);
+  const presentKeys = new Set(variants.map(keyOf));
+  const everyCombination = regenerateVariants(options, variants, productSku);
+  const removed = everyCombination.filter((v) => !presentKeys.has(keyOf(v)));
+
+  function deleteVariant(index) {
+    deletedRowsRef.current = [...deletedRowsRef.current, variants[index]];
+    onVariantsChange(variants.filter((_, i) => i !== index));
+  }
+
+  function restoreVariants(toRestore) {
+    const wanted = new Set(toRestore.map(keyOf));
+    const rows = regenerateVariants(options, [...deletedRowsRef.current, ...variants], productSku);
+    onVariantsChange(rows.filter((v) => presentKeys.has(keyOf(v)) || wanted.has(keyOf(v))));
+  }
 
   function addOption() {
     onOptionsChange([
@@ -301,11 +355,14 @@ export default function VariantsSection({
                     <th className="py-2 px-1 font-semibold w-20">Qty</th>
                     <th className="py-2 px-1 font-semibold w-16">Track</th>
                     <th className="py-2 px-1 font-semibold w-32">Weight</th>
+                    <th className="py-2 px-1 w-10">
+                      <span className="sr-only">Delete</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                   {variants.map((v, i) => {
-                    const label = Object.values(v.options).join(" / ") || "Default";
+                    const label = variantLabel(v);
                     const rowError = variantErrors?.[i];
                     const cellClass = (invalid) =>
                       `variant-input w-full h-8 px-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-500/10 system-field text-slate-800 dark:text-white${
@@ -393,6 +450,18 @@ export default function VariantsSection({
                             </select>
                           </div>
                         </td>
+                        <td className="py-2 px-1 text-center">
+                          <button
+                            type="button"
+                            onClick={() => deleteVariant(i)}
+                            disabled={variants.length === 1}
+                            aria-label={`Delete ${label}`}
+                            title={variants.length === 1 ? "At least one variant is needed" : "Delete this variant"}
+                            className="w-8 h-8 inline-grid place-items-center rounded-lg text-slate-400 hover:text-error hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                          >
+                            <Icon name="trash-2" className="w-4 h-4" />
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -402,6 +471,7 @@ export default function VariantsSection({
             {hasVariantErrors && (
               <p className="text-xs text-error mt-2">Add a price and quantity for every variant.</p>
             )}
+            <RemovedVariants removed={removed} onRestore={restoreVariants} />
           </div>
         </div>
       )}

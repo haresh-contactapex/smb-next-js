@@ -58,8 +58,8 @@ endpoints answer the questions the browser can't.
     select filled from the product's variants (`/api/cart/variants`).
     Changing one keeps the line's other choices and swaps in that variant's
     SKU, price and stock limit (`changeVariant()` in `CartProvider.js`), clamping
-    the quantity to the new stock. A value is disabled when that exact variant
-    doesn't exist ("unavailable") or is out of stock ("sold out"). If the new
+    the quantity to the new stock. A value is left out when that exact variant
+    doesn't exist, and disabled when it is out of stock ("sold out"). If the new
     variant is already another line in the cart, the two merge into one and
     the page says so. A line whose product is no longer sold, or while the
     options are still loading, shows its current options but can't change them.

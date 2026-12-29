@@ -122,14 +122,49 @@ export function findVariant(product, selection) {
   return product.variants.find((variant) => product.options.every((option) => variant.options[option.name] === selection[option.name]));
 }
 
+// The values of `option` to show for this selection. A combination the admin deleted has no
+// variant, so a value appears only if some variant has it together with the options chosen
+// above it (first color, then size under that color, and so on).
+export function availableValues(product, selection, option) {
+  const index = product.options.findIndex((candidate) => candidate.name === option.name);
+  const above = product.options.slice(0, index);
+  const values = option.values.filter((value) =>
+    product.variants.some(
+      (variant) => variant.options[option.name] === value && above.every((o) => variant.options[o.name] === selection[o.name])
+    )
+  );
+  // A product without variants (or with data that matches none) keeps every value.
+  return values.length ? values : option.values;
+}
+
+// The selection after picking `value`. When the other choices don't exist with it, they move to
+// the variant that keeps as many of them as possible, counting the options from the top.
+export function selectValue(product, selection, name, value) {
+  const next = { ...selection, [name]: value };
+  if (findVariant(product, next)) return next;
+
+  const rank = (variant) => [
+    ...product.options.map((o) => (variant.options[o.name] === next[o.name] ? 0 : 1)),
+    variant.available ? 0 : 1,
+    ...product.options.map((o) => o.values.indexOf(variant.options[o.name])),
+  ];
+  const compare = (a, b) => {
+    const rankB = rank(b);
+    const differs = rank(a).map((score, i) => score - rankB[i]);
+    return differs.find((difference) => difference !== 0) || 0;
+  };
+  const [best] = product.variants.filter((variant) => variant.options[name] === value).sort(compare);
+  return best ? Object.fromEntries(product.options.map((o) => [o.name, best.options[o.name]])) : next;
+}
+
 // What switching one option of a line does. Changing the color keeps the line's
-// size (and vice versa), so a value is only offered when that exact variant
-// exists and is in stock; `state` says why not otherwise.
+// size (and vice versa), so only values whose exact variant exists are listed;
+// `state` says when one of those is out of stock.
 export function optionChoices(product, variant, option) {
-  return option.values.map((value) => {
-    if (variant.options[option.name] === value) return { value, state: "current", variant };
+  return option.values.flatMap((value) => {
+    if (variant.options[option.name] === value) return [{ value, state: "current", variant }];
     const target = findVariant(product, { ...variant.options, [option.name]: value });
-    return { value, state: !target ? "unavailable" : target.available ? "ok" : "soldout", variant: target };
+    return target ? [{ value, state: target.available ? "ok" : "soldout", variant: target }] : [];
   });
 }
 

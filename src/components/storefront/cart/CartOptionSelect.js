@@ -3,11 +3,11 @@
 import { useId } from "react";
 import { metalColor } from "../metals";
 
-const STATE_SUFFIX = { soldout: " (sold out)", unavailable: " (unavailable)" };
+const STATE_SUFFIX = { soldout: " (sold out)" };
 
 // One editable option of a cart line (Color, Size, ...): an underlined native
 // select, with a metal swatch beside it for color options. `choices` come from
-// optionChoices(); values that can't be switched to are disabled and say why.
+// optionChoices(); sold-out values are disabled and say so.
 // `inset` keeps the field off the left edge: the swatch (if there is one) gets
 // a left margin so it starts under its label, and the <select> itself - not
 // just a wrapper - gets the matching left padding. The wrapper's own padding
@@ -47,7 +47,7 @@ export default function CartOptionSelect({ name, value, choices, swatch = false,
           } disabled:cursor-default`}
         >
           {choices.map((choice) => (
-            <option key={choice.value} value={choice.value} disabled={choice.state === "soldout" || choice.state === "unavailable"}>
+            <option key={choice.value} value={choice.value} disabled={choice.state === "soldout"}>
               {choice.value}
               {STATE_SUFFIX[choice.state] || ""}
             </option>

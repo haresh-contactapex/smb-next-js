@@ -7,7 +7,7 @@ import StarRating from "./StarRating";
 import { SHOW_REVIEWS_EVENT } from "./ProductTabs";
 import { isMetalOption, metalColor } from "./metals";
 import { useCart } from "./cart/CartProvider";
-import { findVariant } from "./cart/cartHelpers";
+import { availableValues, findVariant, selectValue } from "./cart/cartHelpers";
 import WishlistHeart from "./wishlist/WishlistHeart";
 import { defaultVariant } from "./wishlist/wishlistHelpers";
 import { useVariantImage } from "./VariantImageProvider";
@@ -73,7 +73,8 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
   else if (engravingState?.blocked) notice = "Please fix the engraving text above before adding this item to your cart.";
   const canBuy = !notice;
 
-  const select = (name, value) => setSelection((current) => ({ ...current, [name]: value }));
+  // Picking a color can move the size (or width) to one that is made in that color.
+  const select = (name, value) => setSelection((current) => selectValue(product, current, name, value));
 
   // The selected variant (or the plain product) as a cart line.
   function cartLine() {
@@ -189,6 +190,7 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
             {product.options.map((option, index) => {
               const fieldId = `${baseId}-${index}`;
               const selected = selection[option.name];
+              const values = availableValues(product, selection, option);
 
               if (isMetalOption(option)) {
                 return (
@@ -198,7 +200,7 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
                     </p>
                     {/* Fixed-width cells, flush with the heading on the left, so the swatches line up in columns however many fit on a row. */}
                     <div className="grid grid-cols-[repeat(auto-fill,64px)] justify-between gap-y-4">
-                      {option.values.map((value) => {
+                      {values.map((value) => {
                         const checked = selected === value;
                         return (
                           <label key={value} className="flex flex-col items-center gap-1.5 cursor-pointer group">
@@ -233,7 +235,7 @@ export default function ProductPurchasePanel({ product, reviews, supportEmail = 
                     {option.name}: <span className="text-gray-800 font-medium">{selected}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {option.values.map((value) => {
+                    {values.map((value) => {
                       const checked = selected === value;
                       return (
                         <label key={value} className="cursor-pointer">

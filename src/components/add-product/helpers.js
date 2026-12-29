@@ -110,7 +110,20 @@ function buildVariantSkus(combos, orderedNames, productSku) {
   });
 }
 
-export function regenerateVariants(options, existingVariants, productSku) {
+// Whether the admin had deleted this combination. Only the part of it that existed before this
+// change is looked at: if no variant had those values together, it was deleted and must not come
+// back. A combination made of brand new values is not "deleted", so new values still add rows.
+function wasRemoved(combo, previousOptions, previousVariants) {
+  const known = Object.entries(combo).filter(([name, value]) =>
+    previousOptions.some((o) => o.name === name && o.values.includes(value))
+  );
+  return known.length > 0 && !previousVariants.some((v) => known.every(([name, value]) => v.options[name] === value));
+}
+
+// Variants are every combination of the option values, minus the ones the admin deleted.
+// `previousOptions` are the options `existingVariants` were made from; leave it out to get every
+// combination (a new product, or restoring deleted ones).
+export function regenerateVariants(options, existingVariants, productSku, previousOptions) {
   const validOptions = options.filter((o) => o.name && o.values.length);
   const orderedNames = validOptions.map((o) => o.name);
 
@@ -132,6 +145,11 @@ export function regenerateVariants(options, existingVariants, productSku) {
   } else {
     const valueSets = validOptions.map((o) => o.values.map((v) => [o.name, v]));
     combos = cartesian(valueSets).map((pairs) => Object.fromEntries(pairs));
+    if (previousOptions) {
+      const kept = combos.filter((combo) => !wasRemoved(combo, previousOptions, existingVariants));
+      // Nothing left would mean the stored variants don't match the options at all; show every row instead.
+      if (kept.length) combos = kept;
+    }
   }
 
   // Resolve which combos reuse an existing variant *before* minting ids for the
@@ -152,10 +170,16 @@ export function regenerateVariants(options, existingVariants, productSku) {
   }
 
   const skus = buildVariantSkus(combos, orderedNames, productSku);
+  const assignedIds = new Set();
   return combos.map((combo, i) => {
     const existing = matched[i];
     // Same values, but keyed in option order so the row label ("14K White Gold / 5") is stable.
-    if (existing) return { ...existing, options: combo };
+    // A restored row can carry an id that a newer row took meanwhile; it then gets a fresh one.
+    if (existing) {
+      const id = assignedIds.has(existing.id) ? nextId() : existing.id;
+      assignedIds.add(id);
+      return { ...existing, id, options: combo };
+    }
     return {
       id: nextId(),
       options: combo,
@@ -191,7 +215,10 @@ export function buildProductFromData(data = {}) {
   const title = data.title || "";
   const handle = data.handle || slugify(title);
   const options = (data.options || []).map((o) => ({ ...o, values: [...o.values] }));
-  let variants = regenerateVariants(options, data.variants || [], data.sku || "");
+  // Saved variants are the whole truth: a combination that is missing from them was deleted.
+  // Data with `variantDefaults` describes every combination, so nothing counts as deleted there.
+  const savedOptions = data.variants?.length && !data.variantDefaults ? options : undefined;
+  let variants = regenerateVariants(options, data.variants || [], data.sku || "", savedOptions);
 
   if (data.variantDefaults) {
     variants = variants.map((v) => ({
