@@ -193,6 +193,9 @@ Key behavior worth calling out:
   own simple, single-SKU product, so existing simple-product CSVs keep
   working unchanged. The Import Products page offers a matching "Variable
   product sample" download alongside the simple one.
+  An option whose values are all numbers (optionally with "mm", e.g. ring
+  sizes and widths) is saved smallest first, whatever order the rows are in;
+  other options keep the order their values first appear in the file.
 
 ## 6. Export Products (CSV)
 

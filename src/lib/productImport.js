@@ -12,6 +12,7 @@ const REQUIRED_COLUMNS = ["title", "sku", "price"];
 const VALID_STATUSES = new Set(["ACTIVE", "DRAFT", "ARCHIVED"]);
 const VALID_WEIGHT_UNITS = new Set(["kg", "g", "lb", "oz"]);
 const MAX_OPTION_DIMENSIONS = 3;
+const NUMERIC_VALUE = /^\d+(\.\d+)?(\s*mm)?$/i; // "5.5", "10", "2 mm"; not "14K White Gold"
 
 function splitList(value) {
   return String(value || "")
@@ -180,7 +181,12 @@ function buildOptionsAndVariants(groupRows, defaultWeightUnit, errors) {
     });
   });
 
-  const options = [...optionValuesByName.entries()].map(([name, values]) => ({ name, values }));
+  // Sizes and widths go smallest first however the file's rows are arranged (a colour that lacks
+  // size 5.5 would otherwise push it to the end). Other values, such as colours, keep the file's order.
+  const options = [...optionValuesByName.entries()].map(([name, values]) => ({
+    name,
+    values: values.every((value) => NUMERIC_VALUE.test(value)) ? [...values].sort((a, b) => parseFloat(a) - parseFloat(b)) : values,
+  }));
   return { options, variants };
 }
 

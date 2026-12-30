@@ -191,3 +191,17 @@ test("attributes come from numbered label/value columns on the first row", async
   assert.match(summary.failed[0].error, /attribute1_label must be 100 characters or fewer/);
   assert.match(summary.failed[1].error, /attribute1_label is required when attribute1_value is set/);
 });
+
+test("sizes and widths are ordered smallest first, colours keep the file's order", async () => {
+  const header = "handle,title,sku,price,option1_name,option1_value,option2_name,option2_value,variant_sku,variant_price";
+  const row = (color, size, n) => `band,Band,B1,10,Metal,${color},Ring Size,${size},B1-${n},10`;
+  const summary = await importProductsFromCsv(
+    csv(header, row("14K White Gold", "10", 1), row("14K White Gold", "5", 2), row("14K White Gold", "6", 3), row("14K Rose Gold", "5.5", 4))
+  );
+  assert.equal(summary.created, 1);
+  assert.deepEqual(saved[0].options, [
+    { name: "Metal", values: ["14K White Gold", "14K Rose Gold"] },
+    { name: "Ring Size", values: ["5", "5.5", "6", "10"] },
+  ]);
+  assert.equal(saved[0].variants.length, 4);
+});

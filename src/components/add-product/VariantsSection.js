@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/admin-panel/Icon";
 import MediaSelectModal from "@/components/media/MediaSelectModal";
 import { WEIGHT_UNITS } from "@/data/addProductData";
@@ -288,6 +288,147 @@ export default function VariantsSection({
   const hasOptions = options.length > 0;
   const hasVariantErrors = variantErrors?.some((err) => err.price || err.quantity);
 
+  // With two or more options the rows are grouped under the first one's values (e.g. one group
+  // per colour), closed to start with so a long list stays short.
+  const groupName = orderedNames.length > 1 ? orderedNames[0] : null;
+  const [openGroups, setOpenGroups] = useState(() => new Set());
+  const groups = [];
+  if (groupName) {
+    variants.forEach((v, i) => {
+      const value = v.options[groupName];
+      let group = groups.find((g) => g.value === value);
+      if (!group) groups.push((group = { value, rows: [] }));
+      group.rows.push([v, i]);
+    });
+  }
+
+  function toggleGroup(value) {
+    setOpenGroups((open) => {
+      const next = new Set(open);
+      if (!next.delete(value)) next.add(value);
+      return next;
+    });
+  }
+
+  // A save that fails on variant rows opens their groups, so the red fields can be seen.
+  useEffect(() => {
+    if (!groupName) return;
+    const failed = variants
+      .filter((_, i) => variantErrors?.[i]?.price || variantErrors?.[i]?.quantity)
+      .map((v) => v.options[groupName]);
+    if (failed.length) setOpenGroups((open) => new Set([...open, ...failed]));
+    // Only a new set of errors should open groups, not later edits or closing them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variantErrors]);
+
+  function renderRow(v, i) {
+    const label = variantLabel(v);
+    const rowError = variantErrors?.[i];
+    const cellClass = (invalid) =>
+      `variant-input w-full h-8 px-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-500/10 system-field text-slate-800 dark:text-white${
+        invalid
+          ? " border-red-400 bg-red-50 dark:bg-red-500/10 focus:border-red-400"
+          : " border-transparent bg-slate-100 dark:bg-darksurface2 focus:border-primary-400 dark:focus:border-accent-500"
+      }`;
+    return (
+      <tr key={v.id}>
+        <td className="py-2 px-1">
+          <VariantImageCell
+            image={v.image}
+            label={label}
+            alt={title?.trim() ? productImageAlt({ title, metal: metalFromOptions(v.options) || label }) : ""}
+            onOpenPicker={() => setPickerIndex(i)}
+            onRemove={() => onVariantImageRemove(i)}
+          />
+        </td>
+        <td className="py-2 px-1 font-medium text-slate-700 dark:text-slate-200">
+          {/* Inside a group the heading already names the first option. */}
+          {groupName ? orderedNames.slice(1).map((name) => v.options[name]).join(" / ") : label}
+        </td>
+        <td className="py-2 px-1">
+          <input
+            type="text"
+            value={v.price}
+            onChange={(e) => updateVariantField(i, "price", sanitizeDecimal(e.target.value))}
+            placeholder="0.00"
+            aria-label={`${label} price`}
+            className={cellClass(rowError?.price)}
+          />
+        </td>
+        <td className="py-2 px-1">
+          <input
+            type="text"
+            value={v.compare_at_price}
+            onChange={(e) => updateVariantField(i, "compare_at_price", sanitizeDecimal(e.target.value))}
+            placeholder="—"
+            aria-label={`${label} compare-at price`}
+            className={cellClass(false)}
+          />
+        </td>
+        <td className="py-2 px-1">
+          <input
+            type="text"
+            value={v.sku}
+            onChange={(e) => updateVariantField(i, "sku", e.target.value)}
+            aria-label={`${label} SKU`}
+            className={cellClass(false)}
+          />
+        </td>
+        <td className="py-2 px-1">
+          <input
+            type="text"
+            value={v.inventory_quantity}
+            onChange={(e) => updateVariantField(i, "inventory_quantity", sanitizeInteger(e.target.value))}
+            aria-label={`${label} quantity`}
+            className={cellClass(rowError?.quantity)}
+          />
+        </td>
+        <td className="py-2 px-1 text-center">
+          <input
+            type="checkbox"
+            checked={v.inventory_management}
+            onChange={(e) => updateVariantField(i, "inventory_management", e.target.checked)}
+            className="w-4 h-4 accent-primary-500 dark:accent-accent-500"
+          />
+        </td>
+        <td className="py-2 px-1">
+          <div className="flex gap-1">
+            <input
+              type="text"
+              value={v.weight}
+              onChange={(e) => updateVariantField(i, "weight", sanitizeDecimal(e.target.value))}
+              placeholder="0.0"
+              className="variant-input w-16 h-8 px-2 rounded-lg bg-slate-100 dark:bg-darksurface2 border border-transparent focus:border-primary-400 dark:focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-primary-500/10 system-field text-slate-800 dark:text-white"
+            />
+            <select
+              value={v.weight_unit}
+              onChange={(e) => updateVariantField(i, "weight_unit", e.target.value)}
+              className="h-8 px-1.5 rounded-lg bg-slate-100 dark:bg-darksurface2 border border-transparent focus:border-primary-400 dark:focus:border-accent-500 focus:outline-none text-xs system-field text-slate-700 dark:text-slate-200"
+            >
+              {WEIGHT_UNITS.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
+        </td>
+        <td className="py-2 px-1 text-center">
+          <button
+            type="button"
+            onClick={() => deleteVariant(i)}
+            disabled={variants.length === 1}
+            aria-label={`Delete ${label}`}
+            title={variants.length === 1 ? "At least one variant is needed" : "Delete this variant"}
+            className="w-8 h-8 inline-grid place-items-center rounded-lg text-slate-400 hover:text-error hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <Icon name="trash-2" className="w-4 h-4" />
+          </button>
+        </td>
+      </tr>
+    );
+  }
+
   return (
     <section
       ref={sectionRef}
@@ -332,7 +473,25 @@ export default function VariantsSection({
                   {variants.length ? `(${variants.length})` : ""}
                 </span>
               </h3>
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex items-center flex-wrap gap-2 text-xs">
+                {groupName && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroups(new Set(groups.map((g) => g.value)))}
+                      className="font-semibold text-primary-600 dark:text-accent-400 hover:underline"
+                    >
+                      Expand all
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroups(new Set())}
+                      className="font-semibold text-primary-600 dark:text-accent-400 hover:underline mr-3"
+                    >
+                      Collapse all
+                    </button>
+                  </>
+                )}
                 <span className="text-slate-400">Apply to all:</span>
                 <input
                   type="text"
@@ -376,112 +535,31 @@ export default function VariantsSection({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                  {variants.map((v, i) => {
-                    const label = variantLabel(v);
-                    const rowError = variantErrors?.[i];
-                    const cellClass = (invalid) =>
-                      `variant-input w-full h-8 px-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-primary-500/10 system-field text-slate-800 dark:text-white${
-                        invalid
-                          ? " border-red-400 bg-red-50 dark:bg-red-500/10 focus:border-red-400"
-                          : " border-transparent bg-slate-100 dark:bg-darksurface2 focus:border-primary-400 dark:focus:border-accent-500"
-                      }`;
-                    return (
-                      <tr key={v.id}>
-                        <td className="py-2 px-1">
-                          <VariantImageCell
-                            image={v.image}
-                            label={label}
-                            alt={title?.trim() ? productImageAlt({ title, metal: metalFromOptions(v.options) || label }) : ""}
-                            onOpenPicker={() => setPickerIndex(i)}
-                            onRemove={() => onVariantImageRemove(i)}
-                          />
-                        </td>
-                        <td className="py-2 px-1 font-medium text-slate-700 dark:text-slate-200">{label}</td>
-                        <td className="py-2 px-1">
-                          <input
-                            type="text"
-                            value={v.price}
-                            onChange={(e) => updateVariantField(i, "price", sanitizeDecimal(e.target.value))}
-                            placeholder="0.00"
-                            aria-label={`${label} price`}
-                            className={cellClass(rowError?.price)}
-                          />
-                        </td>
-                        <td className="py-2 px-1">
-                          <input
-                            type="text"
-                            value={v.compare_at_price}
-                            onChange={(e) => updateVariantField(i, "compare_at_price", sanitizeDecimal(e.target.value))}
-                            placeholder="—"
-                            aria-label={`${label} compare-at price`}
-                            className={cellClass(false)}
-                          />
-                        </td>
-                        <td className="py-2 px-1">
-                          <input
-                            type="text"
-                            value={v.sku}
-                            onChange={(e) => updateVariantField(i, "sku", e.target.value)}
-                            aria-label={`${label} SKU`}
-                            className={cellClass(false)}
-                          />
-                        </td>
-                        <td className="py-2 px-1">
-                          <input
-                            type="text"
-                            value={v.inventory_quantity}
-                            onChange={(e) => updateVariantField(i, "inventory_quantity", sanitizeInteger(e.target.value))}
-                            aria-label={`${label} quantity`}
-                            className={cellClass(rowError?.quantity)}
-                          />
-                        </td>
-                        <td className="py-2 px-1 text-center">
-                          <input
-                            type="checkbox"
-                            checked={v.inventory_management}
-                            onChange={(e) => updateVariantField(i, "inventory_management", e.target.checked)}
-                            className="w-4 h-4 accent-primary-500 dark:accent-accent-500"
-                          />
-                        </td>
-                        <td className="py-2 px-1">
-                          <div className="flex gap-1">
-                            <input
-                              type="text"
-                              value={v.weight}
-                              onChange={(e) => updateVariantField(i, "weight", sanitizeDecimal(e.target.value))}
-                              placeholder="0.0"
-                              className="variant-input w-16 h-8 px-2 rounded-lg bg-slate-100 dark:bg-darksurface2 border border-transparent focus:border-primary-400 dark:focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-primary-500/10 system-field text-slate-800 dark:text-white"
-                            />
-                            <select
-                              value={v.weight_unit}
-                              onChange={(e) => updateVariantField(i, "weight_unit", e.target.value)}
-                              className="h-8 px-1.5 rounded-lg bg-slate-100 dark:bg-darksurface2 border border-transparent focus:border-primary-400 dark:focus:border-accent-500 focus:outline-none text-xs system-field text-slate-700 dark:text-slate-200"
-                            >
-                              {WEIGHT_UNITS.map((unit) => (
-                                <option key={unit} value={unit}>
-                                  {unit}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </td>
-                        <td className="py-2 px-1 text-center">
+                {!groupName && (
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">{variants.map(renderRow)}</tbody>
+                )}
+                {groups.map((group) => {
+                  const open = openGroups.has(group.value);
+                  return (
+                    <tbody key={group.value} className="divide-y divide-slate-100 dark:divide-white/5 border-b border-slate-100 dark:border-white/5">
+                      <tr>
+                        <td colSpan={9} className="py-1 px-1">
                           <button
                             type="button"
-                            onClick={() => deleteVariant(i)}
-                            disabled={variants.length === 1}
-                            aria-label={`Delete ${label}`}
-                            title={variants.length === 1 ? "At least one variant is needed" : "Delete this variant"}
-                            className="w-8 h-8 inline-grid place-items-center rounded-lg text-slate-400 hover:text-error hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                            aria-expanded={open}
+                            onClick={() => toggleGroup(group.value)}
+                            className="w-full flex items-center gap-2 h-10 px-3 rounded-lg bg-slate-50 dark:bg-darksurface2/60 hover:bg-slate-100 dark:hover:bg-white/5 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors"
                           >
-                            <Icon name="trash-2" className="w-4 h-4" />
+                            <Icon name={open ? "chevron-down" : "chevron-right"} className="w-4 h-4 text-slate-400" />
+                            {group.value}
+                            <span className="text-slate-400 font-normal">({group.rows.length})</span>
                           </button>
                         </td>
                       </tr>
-                    );
-                  })}
-                </tbody>
+                      {open && group.rows.map(([v, i]) => renderRow(v, i))}
+                    </tbody>
+                  );
+                })}
               </table>
             </div>
             {hasVariantErrors && (
